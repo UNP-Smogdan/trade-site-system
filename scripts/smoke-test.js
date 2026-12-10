@@ -11,6 +11,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tss-'));
 fs.copyFileSync(path.join(__dirname, '../clients/_starter/content.json'), path.join(dir, 'content.json'));
 fs.writeFileSync(path.join(dir, 'users.json'), JSON.stringify([{ username: 'agency', role: 'agency', ...hashPassword('agency-pass-123') }, { username: 'owner', role: 'client', ...hashPassword('owner-pass-123') }]));
 process.env.CLIENT_DIR = dir;
+process.env.STATUS_TTL_MS = '0';
 const { server } = require('../server');
 
 (async () => {
@@ -90,6 +91,20 @@ const { server } = require('../server');
   await req('/admin/api/content', { method: 'PUT', headers: H(ag), body: JSON.stringify({ content, baseUpdatedAt: content.meta.updatedAt }) });
   ok(!(await req('/')).text.includes('<script>alert(1)'), 'content HTML-escaped');
   ok(JSON.parse((await req('/admin/api/history', { headers: H(ag) })).text).length >= 3, 'version history kept');
+
+  // Suspend switch (status.json is what `sitectl suspend` writes)
+  fs.writeFileSync(path.join(dir, 'status.json'), JSON.stringify({ suspended: true, publicMessage: 'Back soon.' }));
+  const sus = await req('/');
+  ok(sus.r.status === 503 && sus.text.includes('Back soon.') && sus.r.headers.get('retry-after'), 'suspended: site returns 503 page');
+  ok((await req('/services/')).r.status === 503, 'suspended: every public page is offline');
+  ok((await post(lead)).r.status === 503, 'suspended: lead form refuses submissions');
+  ok(JSON.parse((await req('/healthz')).text).suspended === true, 'suspended: healthz reports it');
+  ok(JSON.parse((await req('/admin/api/session', { headers: H(cl) })).text).suspended === true, 'suspended: admin session flags it');
+  ok((await req('/admin/api/leads.csv', { headers: H(cl) })).r.status === 200, 'suspended: owner can still export leads');
+  content = JSON.parse((await req('/admin/api/content', { headers: H(cl) })).text);
+  ok((await req('/admin/api/content', { method: 'PUT', headers: H(cl), body: JSON.stringify({ content, baseUpdatedAt: content.meta.updatedAt }) })).r.status === 403, 'suspended: owner edits blocked');
+  fs.writeFileSync(path.join(dir, 'status.json'), JSON.stringify({ suspended: false }));
+  ok((await req('/')).r.status === 200, 'resumed: site back online');
 
   console.log(`\n  ${pass} checks passed\n`);
   server.close(); fs.rmSync(dir, { recursive: true, force: true });

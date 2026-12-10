@@ -1,0 +1,4 @@
+#!/bin/sh
+# Wrapper so `sitectl` works from anywhere once symlinked into /usr/local/bin.
+DIR="$(dirname "$(readlink -f "$0")")"
+exec node "$DIR/../scripts/sitectl.js" "$@"

@@ -1,5 +1,7 @@
 # Deployment
 
+> Hosting several clients? Use **[AWS-HOSTING.md](AWS-HOSTING.md)**: one server, `sitectl`, suspend/resume. The options below are for single sites.
+
 ## Option 1: Node server (recommended; includes admin and leads)
 Any host that runs Node 18.17+ with a **persistent disk** for `clients/<slug>/` works: a VPS, Render, Railway, Fly.io or DigitalOcean App Platform.
 

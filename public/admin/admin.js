@@ -466,6 +466,8 @@
     S.view = sec.id; renderNav();
     $('#sidebar').classList.remove('open');
     try { sec.view ? await sec.view() : viewForm(sec); } catch (e) { if (e.message !== 'Signed out') toast(e.message, true); }
+    if (S.session && S.session.suspended) $('#main').prepend(h('div', { class: 'notice notice--warn' }, h('strong', null, 'Account suspended. '),
+      isAgency() ? 'The public website is showing a "temporarily unavailable" page. Run sitectl resume to restore it.' : 'Your website is currently offline. You can still view and export your leads. Contact your website provider to restore service.'));
     $('#main').focus({ preventScroll: true });
   }
 

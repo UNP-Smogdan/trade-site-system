@@ -20,6 +20,7 @@ const { applyEdit, normalize, AGENCY_ONLY } = require('./src/content');
 const { verifyPassword, hashPassword, strongEnough, Sessions, RateLimiter } = require('./src/auth');
 const { runChecks } = require('./src/check');
 const { uid } = require('./src/util');
+const { renderSuspended } = require('./src/suspended');
 
 const ROOT = __dirname;
 const CLIENT_DIR = path.resolve(ROOT, process.env.CLIENT_DIR || 'clients/demo');
@@ -35,6 +36,20 @@ const loginLimiter = new RateLimiter(10, 15 * 60 * 1000);
 
 const MIME = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.html': 'text/html; charset=utf-8', '.ico': 'image/x-icon' };
 const assetVersion = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public/assets/site.css')) + fs.readFileSync(path.join(ROOT, 'public/assets/site.js'))).digest('hex').slice(0, 10);
+
+// ---------- account status (suspend switch) ----------
+// clients/<slug>/status.json is written by `sitectl suspend|resume`. Re-read every few seconds; no restart needed.
+const STATUS_TTL = process.env.STATUS_TTL_MS !== undefined ? +process.env.STATUS_TTL_MS : 3000;
+let statusCache = { at: -Infinity, v: { suspended: false } };
+function accountStatus() {
+  if (Date.now() - statusCache.at < STATUS_TTL) return statusCache.v;
+  let v = {};
+  try { v = JSON.parse(fs.readFileSync(path.join(CLIENT_DIR, 'status.json'), 'utf8')) || {}; } catch { v = {}; }
+  v.suspended = v.suspended === true;
+  statusCache = { at: Date.now(), v };
+  return v;
+}
+const SUSPENDED_EDIT = 'This account is suspended, so changes are turned off. Contact your website provider.';
 
 // ---------- rendering cache (rebuilt whenever content is saved) ----------
 let rendered = null;
@@ -138,6 +153,7 @@ async function handleLead(req, res) {
   const wantsJson = String(req.headers.accept || '').includes('application/json') || String(req.headers['content-type'] || '').includes('json');
   const reply = (status, obj, redirect) => (wantsJson ? json(res, status, obj, cors) : send(res, 303, '', { Location: redirect }));
   const content = store.content();
+  if (accountStatus().suspended) return reply(503, { ok: false, error: 'This website is temporarily unavailable.' }, '/');
   if (!leadLimiter.hit(clientIp(req))) return reply(429, { ok: false, error: 'Too many requests. Please call us instead.' }, '/contact/?error=rate');
   let d;
   try { d = await parseBody(req, 32 * 1024); } catch (e) { return reply(e.status || 400, { ok: false, error: e.message }, '/contact/?error=1'); }
@@ -183,7 +199,9 @@ async function handleAdminApi(req, res, url) {
   if (m !== 'GET' && req.headers['x-csrf-token'] !== s.csrf) return json(res, 403, { error: 'Session expired. Reload the page.' });
   const isAgency = s.role === 'agency';
 
-  if (route === '/session' && m === 'GET') return json(res, 200, { username: s.username, role: s.role, csrf: s.csrf, agencyOnly: AGENCY_ONLY });
+  const st = accountStatus();
+  if (route === '/session' && m === 'GET') return json(res, 200, { username: s.username, role: s.role, csrf: s.csrf, agencyOnly: AGENCY_ONLY, suspended: st.suspended });
+  if (st.suspended && !isAgency && ['/content', '/upload', '/history/restore'].includes(route) && m !== 'GET') return json(res, 403, { error: SUSPENDED_EDIT });
   if (route === '/logout' && m === 'POST') { sessions.destroy(s.id); return json(res, 200, { ok: true }, { 'Set-Cookie': 'sid=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0' }); }
 
   if (route === '/content' && m === 'GET') return json(res, 200, store.content());
@@ -263,6 +281,7 @@ async function handle(req, res) {
   let p = url.pathname;
   try { p = decodeURIComponent(p); } catch { return send(res, 400, 'Bad request'); }
 
+  if (p === '/healthz') return json(res, 200, { ok: true, suspended: accountStatus().suspended });
   if (p === '/api/leads') {
     if (req.method === 'POST' || req.method === 'OPTIONS') return handleLead(req, res);
     return send(res, 405, 'Method not allowed', { Allow: 'POST' });
@@ -284,6 +303,10 @@ async function handle(req, res) {
     const name = p.slice(9);
     if (!/^[a-z0-9-]+\.(png|jpe?g|webp)$/i.test(name)) return send(res, 404, 'Not found');
     return serveFile(res, path.join(store.uploads, name), 'public, max-age=604800');
+  }
+  const st = accountStatus();
+  if (st.suspended) {
+    return send(res, 503, renderSuspended(store.content(), st), { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '86400', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'" });
   }
   const { r, map, cache } = site();
   if (p === '/robots.txt') return send(res, 200, r.robots(), { 'Content-Type': 'text/plain; charset=utf-8' });

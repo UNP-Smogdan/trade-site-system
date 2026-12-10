@@ -19,8 +19,8 @@ if (!slug) { console.error('Usage: npm run new-client -- <slug> [--name "..."] .
 
 const root = path.join(__dirname, '..');
 const src = path.resolve(root, flag('from') || 'clients/_starter');
-const dest = path.join(root, 'clients', slug);
-if (fs.existsSync(dest)) { console.error(`clients/${slug} already exists.`); process.exit(1); }
+const dest = flag('dest') ? path.resolve(flag('dest')) : path.join(root, 'clients', slug);
+if (fs.existsSync(dest)) { console.error(`${dest} already exists.`); process.exit(1); }
 
 fs.mkdirSync(path.join(dest, 'uploads'), { recursive: true });
 const content = JSON.parse(fs.readFileSync(path.join(src, 'content.json'), 'utf8'));
@@ -54,10 +54,10 @@ const pw = randomPassword();
 fs.writeFileSync(path.join(dest, 'users.json'), JSON.stringify([{ username: 'agency', role: 'agency', ...hashPassword(pw), createdAt: new Date().toISOString() }], null, 2));
 
 console.log(`
-  Created clients/${slug}
+  Created ${path.relative(process.cwd(), dest) || dest}
   Agency login:  agency / ${pw}   (shown once — store it in your password manager)
-
-  Next:
+`);
+if (!flag('dest')) console.log(`  Next:
     CLIENT_DIR=clients/${slug} npm start            # site + admin at http://localhost:3000
     npm run user -- add <owner-name> --role client --dir clients/${slug}
     npm run check -- clients/${slug}                # launch checklist

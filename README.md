@@ -27,7 +27,7 @@ npm run demo          # creates clients/demo, prints an admin password, serves o
 - Admin: http://localhost:3000/admin
 
 ```bash
-npm test              # 33 end-to-end checks (pages, leads, auth, roles, escaping)
+npm test              # end-to-end checks: pages, leads, auth, roles, escaping, suspend, sitectl
 ```
 
 ## Per-client workflow (duplicate in about 2 minutes)
@@ -45,6 +45,17 @@ npm run new-client -- northside-plumbing --name "Northside Plumbing" --phone "(3
 
 To reuse a finished client's design and service list as the base for a new one:
 `npm run new-client -- new-slug --from clients/northside-plumbing`. Identity, reviews, images and tracking are reset, and every item is marked sample again.
+
+## Hosting many clients (AWS)
+
+One Lightsail server runs every client, each with its own domain and automatic HTTPS. `sitectl` manages them all:
+
+```bash
+sudo sitectl add northside-plumbing --domain northsideplumbing.com --domain www.northsideplumbing.com --name "Northside Plumbing"
+sudo sitectl suspend northside-plumbing --reason "Invoice unpaid"   # site shows "temporarily unavailable" (503)
+sudo sitectl resume northside-plumbing                               # back online in seconds
+```
+Full guide: [docs/AWS-HOSTING.md](docs/AWS-HOSTING.md).
 
 ## Roles
 
@@ -70,14 +81,17 @@ public/assets/          site.css (design tokens at top), site.js (forms, trackin
 public/admin/           admin app (schema-driven forms in admin.js)
 clients/_starter/       the template every client is copied from
 clients/<slug>/         content.json, users.json, leads.json, uploads/, history/
-docs/                   CUSTOMIZATION, SEO, ANALYTICS, DEPLOYMENT, LAUNCH-CHECKLIST
+scripts/sitectl.js      multi-client server management (add, suspend, resume, backup...)
+ops/                    setup-server.sh, systemd unit, sitectl wrapper
+docs/                   AWS-HOSTING, CUSTOMIZATION, SEO, ANALYTICS, DEPLOYMENT, LAUNCH-CHECKLIST
 ```
 
 ## Docs
 - [Customization](docs/CUSTOMIZATION.md): brand, copy, adding fields, sections and pages
 - [SEO](docs/SEO.md): what's built in and what to do per client
 - [Analytics plan](docs/ANALYTICS.md): events, conversions, GTM setup and reporting
-- [Deployment](docs/DEPLOYMENT.md): Node hosting, Docker, static export, backups
+- [AWS hosting for many clients](docs/AWS-HOSTING.md): one Lightsail server, `sitectl`, suspend/resume, backups
+- [Deployment](docs/DEPLOYMENT.md): other options (single site, Docker, static export)
 - [Launch checklist](docs/LAUNCH-CHECKLIST.md)
 
 Icons are adapted from Feather (MIT) and Lucide (ISC).

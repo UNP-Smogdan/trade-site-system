@@ -1,0 +1,24 @@
+# One instance per client:  systemctl status trade-site@<slug>
+[Unit]
+Description=Trade site (%i)
+After=network.target
+
+[Service]
+Type=simple
+User=tradesite
+Group=tradesite
+WorkingDirectory=/opt/trade-site-system
+EnvironmentFile=/etc/trade-sites/%i.env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+MemoryMax=300M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/srv/clients/%i
+
+[Install]
+WantedBy=multi-user.target
