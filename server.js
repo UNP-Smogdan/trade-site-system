@@ -51,11 +51,13 @@ function accountStatus() {
 }
 const SUSPENDED_EDIT = 'This account is suspended, so changes are turned off. Contact your website provider.';
 
+const photoExists = (u) => fs.existsSync(path.join(ROOT, 'public', u));
+
 // ---------- rendering cache (rebuilt whenever content is saved) ----------
 let rendered = null;
 function site() {
   if (!rendered) {
-    const r = createRenderer(store.content(), { assetVersion });
+    const r = createRenderer(store.content(), { assetVersion, photoExists });
     const map = new Map(r.pages.map((p) => [p.path, p]));
     rendered = { r, map, cache: new Map() };
   }
@@ -215,6 +217,11 @@ async function handleAdminApi(req, res, url) {
     const saved = store.saveContent(next, s.username);
     invalidate();
     return json(res, 200, saved);
+  }
+  if (route === '/photos' && m === 'GET') {
+    const dir = path.join(ROOT, 'public/assets/photos');
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^[a-z0-9-]+\.(jpe?g|png|webp)$/i.test(f)).sort() : [];
+    return json(res, 200, files.map((f) => `/assets/photos/${f}`));
   }
   if (route === '/check' && m === 'GET') return json(res, 200, runChecks(store.content()));
 

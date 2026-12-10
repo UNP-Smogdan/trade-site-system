@@ -92,6 +92,7 @@
       { k: 'servicesHeading', label: 'Heading' }, { k: 'servicesIntro', label: 'Intro text' },
       { type: 'heading', label: 'What to expect' },
       { k: 'whyHeading', label: 'Heading', full: true },
+      { k: 'whyImage', type: 'image', label: 'Section photo (optional)', full: true, help: 'Shown beside the points. Leave empty for a 4-column layout.' },
       { k: 'whyUs', type: 'list', label: 'Points', full: true, itemLabel: (i) => i.title, create: () => ({ id: rid(), icon: 'check', title: '', text: '' }), fields: [
         SAMPLE, { k: 'title', label: 'Title' }, { k: 'icon', type: 'select', label: 'Icon', options: ICONS }, { k: 'text', type: 'textarea', label: 'Text', full: true },
       ] },
@@ -104,7 +105,7 @@
       { k: 'aboutSample', type: 'sample' },
       { k: 'aboutHeading', label: 'Heading', full: true },
       { k: 'aboutText', type: 'textarea', label: 'About text', full: true, rows: 7, help: 'Leave a blank line between paragraphs. The first paragraph appears on the homepage.' },
-      { k: 'aboutImage', type: 'image', label: 'Photo (team, truck, shop)', full: true, help: 'Use your own photos only.' },
+      { k: 'aboutImage', type: 'image', label: 'Photo (team, truck, shop)', full: true, help: 'Use your own photos of the real business here, not stock photos.', noStock: true },
       { type: 'heading', label: 'Bottom call-to-action' },
       { k: 'ctaHeading', label: 'Heading' }, { k: 'ctaText', label: 'Text' },
     ],
@@ -114,6 +115,7 @@
       { k: 'name', label: 'Service name', req: true }, { k: 'slug', label: 'URL slug', help: 'Page address: /services/slug/. Changing it changes the URL.' },
       { k: 'category', type: 'select', label: 'Category', options: [['plumbing', 'Plumbing'], ['hvac', 'Heating & Cooling'], ['other', 'Other']] },
       { k: 'icon', type: 'select', label: 'Icon', options: ICONS },
+      { k: 'image', type: 'image', label: 'Photo', full: true, help: 'Shown on the service card and at the top of the service page. Upload your own or pick a stock photo. With no photo, the icon is shown.' },
       { k: 'summary', type: 'textarea', label: 'Short summary', full: true, rows: 2, help: 'Shown on service cards and as the page intro.' },
       { k: 'description', type: 'textarea', label: 'Full description', full: true, rows: 7, help: 'Leave a blank line between paragraphs. Describe what you actually do.' },
       { k: 'bulletsHeading', label: 'List heading', full: true },
@@ -271,8 +273,15 @@
           const data = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(fl); });
           try { const { url } = await api('POST', '/upload', { data }); set(url); rerender(); toast('Image uploaded — remember to save'); } catch (err) { toast(err.message, true); }
         } });
+        const stockBtn = f.noStock ? null : h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
+          try {
+            const list = await api('GET', '/photos');
+            if (!list.length) return toast('No stock photos installed yet (see docs/PHOTOS.md)', true);
+            openStockPicker(list, (u) => { set(u); rerender(); });
+          } catch (err) { toast(err.message, true); }
+        } }, 'Stock photo');
         return fieldWrap(f, h('div', { class: 'img-field' }, prev, file,
-          h('button', { class: 'btn btn-sm', type: 'button', id, onclick: () => file.click() }, val ? 'Replace image' : 'Upload image'),
+          h('button', { class: 'btn btn-sm', type: 'button', id, onclick: () => file.click() }, val ? 'Replace image' : 'Upload image'), stockBtn,
           val ? h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: () => { set(''); rerender(); } }, 'Remove') : null), id);
       }
       case 'group': {
@@ -285,6 +294,20 @@
         return fieldWrap(f, inp, id);
       }
     }
+  }
+
+  function openStockPicker(list, pick) {
+    const close = () => { bg.remove(); dr.remove(); };
+    const bg = h('div', { class: 'drawer-bg', onclick: close });
+    const dr = h('aside', { class: 'drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Stock photos' },
+      h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Stock photos'), h('p', { class: 'muted small' }, 'Free Unsplash photos bundled with the site. Real photos of your own work are better when you have them.')), h('button', { class: 'btn btn-sm', type: 'button', onclick: close }, 'Close')),
+      h('div', { class: 'stock-grid' }, list.map((u) => {
+        const b = h('button', { type: 'button', class: 'stock-item', title: u.split('/').pop(), onclick: () => { pick(u); close(); toast('Photo selected — remember to save'); } });
+        b.style.backgroundImage = `url("${u}")`;
+        b.append(h('span', null, u.split('/').pop().replace(/\.\w+$/, '').replace(/-/g, ' ')));
+        return b;
+      })));
+    document.body.append(bg, dr);
   }
 
   const openItems = new Set();

@@ -87,6 +87,7 @@ docs/                   AWS-HOSTING, CUSTOMIZATION, SEO, ANALYTICS, DEPLOYMENT, 
 ```
 
 ## Docs
+- [Photos](docs/PHOTOS.md): stock photo slots and where to get free real photos
 - [Customization](docs/CUSTOMIZATION.md): brand, copy, adding fields, sections and pages
 - [SEO](docs/SEO.md): what's built in and what to do per client
 - [Analytics plan](docs/ANALYTICS.md): events, conversions, GTM setup and reporting

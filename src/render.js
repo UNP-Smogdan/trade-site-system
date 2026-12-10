@@ -20,6 +20,7 @@ const CATEGORY_LABEL = { plumbing: 'Plumbing', hvac: 'Heating & Cooling', other:
 function safeUrl(u) {
   const s = String(u || '').trim();
   if (/^\/uploads\/[a-z0-9-]+\.(png|jpe?g|webp)$/i.test(s)) return s;
+  if (/^\/assets\/photos\/[a-z0-9-]+\.(png|jpe?g|webp)$/i.test(s)) return s;
   if (/^https:\/\/[^\s"'()<>\\]+$/i.test(s)) return s;
   return '';
 }
@@ -36,6 +37,10 @@ function createRenderer(content, opts = {}) {
   const base = c.site.baseUrl.replace(/\/+$/, '');
   const abs = (p) => (/^https?:\/\//.test(p) ? p : base + (p.startsWith('/') ? p : '/' + p));
 
+  // Bundled stock photos (public/assets/photos) are only used once the file has actually been added;
+  // until then the design falls back to icons.
+  const photoExists = opts.photoExists || (() => true);
+  const photo = (u) => { const x = safeUrl(u); return x && x.startsWith('/assets/photos/') && !photoExists(x) ? '' : x; };
   const live = (arr) => (arr || []).filter((i) => i && i.published !== false && (demo || !i.sample));
   const services = live(c.services);
   const products = live(c.products);
@@ -116,12 +121,13 @@ function createRenderer(content, opts = {}) {
 
   const sectionHead = (eyebrow, title, intro) => `<div class="section-head">${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ''}<h2>${esc(title)}</h2>${intro ? `<p class="lead">${esc(intro)}</p>` : ''}</div>`;
 
-  const serviceCard = (s) => `<a class="card service-card" href="/services/${esc(s.slug)}/">
+  const serviceCard = (s) => { const img = photo(s.image); return `<a class="card service-card${img ? ' service-card--photo' : ''}" href="/services/${esc(s.slug)}/">
+  ${img ? `<span class="card-media"><img src="${esc(img)}" alt="${esc(s.name)}" loading="lazy" decoding="async"></span>` : ''}
   <span class="card-icon">${icon(s.icon)}</span>
   <span class="card-kicker">${esc(CATEGORY_LABEL[s.category] || '')}</span>
   <h3>${esc(s.name)}</h3><p>${esc(t(s.summary))}</p>
   <span class="card-link">Learn more${icon('arrow')}</span>${s.sample && demo ? '<span class="sample-tag">Sample</span>' : ''}
-</a>`;
+</a>`; };
 
   function servicesGrid(list) {
     return `<div class="grid grid-3">${list.map(serviceCard).join('')}</div>`;
@@ -164,7 +170,7 @@ function createRenderer(content, opts = {}) {
 
   function productsGrid(list) {
     return `<div class="grid grid-3">${list.map((p) => {
-      const img = safeUrl(p.image);
+      const img = photo(p.image);
       const price = p.price ? `<p class="price">${esc(p.price)}</p>` : '';
       return `<article class="card product">${img ? `<img src="${esc(img)}" alt="" loading="lazy" class="product-img">` : ''}
   ${p.category ? `<span class="card-kicker">${esc(p.category)}</span>` : ''}<h3>${esc(p.name)}</h3>${paragraphs(t(p.description))}
@@ -185,7 +191,7 @@ function createRenderer(content, opts = {}) {
   function layout({ path, title, description, main, jsonld = [], noindex = false, bodyClass = '' }) {
     const fullTitle = title;
     const fonts = FONT_STACKS[c.theme.font] || FONT_STACKS.system;
-    const ogImg = safeUrl(c.theme.ogImage) || safeUrl(c.theme.heroImage) || safeUrl(c.theme.logo);
+    const ogImg = photo(c.theme.ogImage) || photo(c.theme.heroImage) || safeUrl(c.theme.logo);
     const robots = demo || noindex ? '<meta name="robots" content="noindex, nofollow">' : '';
     const nav = [
       ['/services/', 'Services'],
@@ -297,7 +303,7 @@ ${main}
 
   // ---------- pages ----------
   function home() {
-    const hero = safeUrl(c.theme.heroImage);
+    const hero = photo(c.theme.heroImage);
     const pts = trustPoints();
     const featured = services.filter((s) => s.featured);
     const list = (featured.length >= 3 ? featured : services).slice(0, 6);
@@ -322,10 +328,14 @@ ${main}
   ${services.length > list.length ? `<p class="center"><a class="btn btn-outline" href="/services/">See all ${services.length} services${icon('arrow')}</a></p>` : ''}
 </div></section>
 
-${whyUs.length ? `<section class="section section-alt" aria-labelledby="why-h"><div class="container">
+${whyUs.length ? (photo(c.home.whyImage) ? `<section class="section section-alt" aria-labelledby="why-h"><div class="container why-split">
+  <figure class="why-media"><img src="${esc(photo(c.home.whyImage))}" alt="" loading="lazy" decoding="async"></figure>
+  <div><h2 id="why-h">${esc(t(c.home.whyHeading))}</h2>
+  <div class="grid grid-2">${whyUs.map((w) => `<div class="feature"><span class="feature-icon">${icon(w.icon || 'check')}</span><h3>${esc(t(w.title))}</h3><p>${esc(t(w.text))}</p>${w.sample && demo ? '<span class="sample-tag">Sample</span>' : ''}</div>`).join('')}</div></div>
+</div></section>` : `<section class="section section-alt" aria-labelledby="why-h"><div class="container">
   <div class="section-head"><h2 id="why-h">${esc(t(c.home.whyHeading))}</h2></div>
   <div class="grid grid-4">${whyUs.map((w) => `<div class="feature"><span class="feature-icon">${icon(w.icon || 'check')}</span><h3>${esc(t(w.title))}</h3><p>${esc(t(w.text))}</p>${w.sample && demo ? '<span class="sample-tag">Sample</span>' : ''}</div>`).join('')}</div>
-</div></section>` : ''}
+</div></section>`) : ''}
 
 ${steps.length ? `<section class="section" aria-labelledby="how-h"><div class="container">
   <div class="section-head"><h2 id="how-h">${esc(t(c.home.processHeading))}</h2></div>
@@ -358,7 +368,7 @@ ${ctaBand('home')}`;
 
   function aboutTeaser() {
     if (!showAbout) return '';
-    const img = safeUrl(c.home.aboutImage);
+    const img = photo(c.home.aboutImage);
     const first = String(t(c.home.aboutText)).split(/\n\s*\n/)[0];
     return `<section class="section" aria-labelledby="about-h"><div class="container split${img ? '' : ' split--single'}">
   ${img ? `<img class="split-img" src="${esc(img)}" alt="" loading="lazy">` : ''}
@@ -395,6 +405,7 @@ ${ctaBand('services')}`;
     const main = `${pageHero(`${s.name}${city ? ' in ' + city : ''}`, t(s.summary), crumbs)}
 <section class="section"><div class="container with-aside">
   <article class="prose">
+    ${photo(s.image) ? `<figure class="prose-media"><img src="${esc(photo(s.image))}" alt="${esc(s.name)}" decoding="async"></figure>` : ''}
     ${s.sample && demo ? '<p class="sample-note">Sample service description — the business must review and edit before launch.</p>' : ''}
     ${paragraphs(t(s.description))}
     ${s.bullets.length ? `<h2>${esc(t(s.bulletsHeading) || 'What we handle')}</h2><ul class="checklist">${s.bullets.map((x) => `<li>${icon('check')}${esc(t(x))}</li>`).join('')}</ul>` : ''}
@@ -423,7 +434,7 @@ ${ctaBand('service')}`;
 
   function about() {
     const crumbs = [{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }];
-    const img = safeUrl(c.home.aboutImage);
+    const img = photo(c.home.aboutImage);
     const pts = trustPoints();
     const main = `${pageHero(t(c.home.aboutHeading), '', crumbs)}
 <section class="section"><div class="container split${img ? '' : ' split--single'}">

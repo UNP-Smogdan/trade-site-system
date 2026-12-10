@@ -51,6 +51,9 @@ function runChecks(c) {
   if (!c.analytics.ga4Id && !c.analytics.gtmId) warn('No analytics configured (GA4 or GTM). See docs/ANALYTICS.md.', 'seo');
   else ok('Analytics configured');
   if (!c.seo.googleSiteVerification) warn('Google Search Console verification not set (or verify via DNS instead).', 'seo');
+  const stock = [c.theme.heroImage, c.home.whyImage, c.home.aboutImage, ...(c.services || []).map((x) => x.image)].filter((u) => /^\/assets\/photos\//.test(u || '')).length;
+  if (stock) warn(`${stock} image(s) are shared stock photos. They're fine to launch with, but real photos of the business's own work, trucks and team build more trust.`, 'services');
+  if (/^\/assets\/photos\//.test(c.home.aboutImage || '')) warn('The About photo should show the real business, not a stock photo.', 'home');
   if (!c.theme.logo) warn('No logo uploaded; a text logo is used.', 'theme');
   if (!c.theme.ogImage && !c.theme.heroImage) warn('No social sharing image (Open Graph) set.', 'theme');
   if (!c.integrations.leadWebhookUrl && !process.env.LEAD_WEBHOOK_URL) warn('No lead notification webhook. Leads are saved in the admin but nobody is alerted.', 'seo');

@@ -13,6 +13,7 @@
     "new-client": "node scripts/new-client.js",
     "user": "node scripts/user.js",
     "test": "node scripts/smoke-test.js && node scripts/sitectl-test.js",
-    "sitectl": "node scripts/sitectl.js"
+    "sitectl": "node scripts/sitectl.js",
+    "photos": "node scripts/photos.js"
   }
 }

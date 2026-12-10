@@ -22,7 +22,7 @@ const content = store.content();
 const css = fs.readFileSync(path.join(__dirname, 'public/assets/site.css'));
 const js = fs.readFileSync(path.join(__dirname, 'public/assets/site.js'));
 const assetVersion = crypto.createHash('sha1').update(css).update(js).digest('hex').slice(0, 10);
-const r = createRenderer(content, { assetVersion, formEndpoint: flag('endpoint') || content.form?.endpoint || '/api/leads' });
+const r = createRenderer(content, { assetVersion, photoExists: (u) => fs.existsSync(path.join(__dirname, 'public', u)), formEndpoint: flag('endpoint') || content.form?.endpoint || '/api/leads' });
 
 fs.rmSync(out, { recursive: true, force: true });
 const write = (rel, data) => { const f = path.join(out, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); };
