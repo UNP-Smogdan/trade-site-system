@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Website Admin</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form class="login-card" id="login-form">
+    <img src="/assets/favicon.svg" alt="" width="44" height="44">
+    <h1>Website admin</h1>
+    <p class="muted">Sign in to manage your website and leads.</p>
+    <label>Username<input name="username" autocomplete="username" required autofocus></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="login-error" id="login-error" role="alert"></p>
+    <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+  </form>
+</div>
+<div id="app" class="app" hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="sb-brand"><img src="/assets/favicon.svg" alt="" width="32" height="32"><div><strong id="sb-name">Website</strong><small id="sb-role"></small></div></div>
+      <button class="sb-toggle" id="sb-toggle" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+    <nav id="nav" aria-label="Admin"></nav>
+    <div class="sb-foot"><a href="/" target="_blank" rel="noopener" class="btn btn-ghost btn-block">View website ↗</a></div>
+  </aside>
+  <main class="main" id="main" tabindex="-1"></main>
+  <div class="savebar" id="savebar" hidden>
+    <span>You have unsaved changes</span>
+    <div><button class="btn btn-ghost" id="discard" type="button">Discard</button><button class="btn btn-primary" id="save" type="button">Save changes</button></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="/admin/static/admin.js"></script>
+</body>
+</html>

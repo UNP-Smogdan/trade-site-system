@@ -1,0 +1,17 @@
+{
+  "name": "trade-site-system",
+  "version": "1.0.0",
+  "description": "Reusable website + admin platform for plumbing and HVAC businesses. Zero runtime dependencies.",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "node": ">=18.17" },
+  "scripts": {
+    "demo": "node scripts/demo.js",
+    "start": "node server.js",
+    "build": "node build.js",
+    "check": "node scripts/check.js",
+    "new-client": "node scripts/new-client.js",
+    "user": "node scripts/user.js",
+    "test": "node scripts/smoke-test.js"
+  }
+}

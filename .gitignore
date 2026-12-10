@@ -1,0 +1,8 @@
+node_modules/
+dist/
+clients/*/
+!clients/_starter/
+clients/_starter/leads.json
+clients/_starter/users.json
+clients/_starter/history/
+.env

@@ -1,0 +1,224 @@
+{
+  "meta": { "schemaVersion": 1, "updatedAt": "", "updatedBy": "" },
+  "site": {
+    "demoMode": true,
+    "baseUrl": "https://www.example.com",
+    "language": "en-US",
+    "industry": "both",
+    "privacyReviewed": false
+  },
+  "business": {
+    "name": "Your Business Name",
+    "legalName": "",
+    "tagline": "Plumbing, Heating & Cooling",
+    "phone": "(555) 555-0100",
+    "email": "hello@example.com",
+    "showAddress": false,
+    "address": { "street": "", "city": "Your City", "region": "ST", "postalCode": "", "country": "US" },
+    "open247": false,
+    "hours": [
+      { "days": ["Mo", "Tu", "We", "Th", "Fr"], "opens": "08:00", "closes": "17:00" }
+    ],
+    "hoursNote": "",
+    "emergencyService": false,
+    "emergencyNote": "",
+    "licenses": [],
+    "insured": false,
+    "bonded": false,
+    "yearFounded": "",
+    "priceRange": "",
+    "highlights": [],
+    "serviceAreas": ["Your City", "Nearby Town", "Another Town"],
+    "financing": { "enabled": false, "text": "", "url": "" },
+    "social": { "google": "", "facebook": "", "instagram": "", "yelp": "", "nextdoor": "", "bbb": "" }
+  },
+  "theme": {
+    "primary": "#0B5CAD",
+    "accent": "#F26B1D",
+    "dark": "#0C1A2B",
+    "font": "system",
+    "radius": "14",
+    "logo": "",
+    "heroImage": "",
+    "ogImage": ""
+  },
+  "seo": {
+    "titleTemplate": "%s | {business}",
+    "homeTitle": "Plumbing, Heating & Cooling in {city}, {region} | {business}",
+    "homeDescription": "{business} provides plumbing, heating and air conditioning service in {city}, {region}. Call {phone} or request service online.",
+    "googleSiteVerification": "",
+    "bingSiteVerification": ""
+  },
+  "analytics": {
+    "ga4Id": "",
+    "gtmId": "",
+    "metaPixelId": "",
+    "requireConsent": true
+  },
+  "integrations": {
+    "leadWebhookUrl": "",
+    "leadNotifyEmailNote": ""
+  },
+  "home": {
+    "heroEyebrow": "{city}, {region}",
+    "heroHeadline": "Plumbing, heating & cooling service in {city}",
+    "heroSubhead": "Tell us what's going on and we'll follow up to confirm details and schedule a visit. Repairs, replacements and maintenance for your home's plumbing and HVAC systems.",
+    "primaryCta": "Request Service",
+    "servicesHeading": "What we can help with",
+    "servicesIntro": "Choose a service to learn more, or call and describe the problem.",
+    "whyHeading": "What to expect when you call {business}",
+    "whyUs": [
+      { "id": "w1", "icon": "chat", "title": "Clear explanations", "text": "We explain what we find and walk through your options before work begins.", "sample": true },
+      { "id": "w2", "icon": "home", "title": "Respect for your home", "text": "We protect floors and work areas and clean up when the job is done.", "sample": true },
+      { "id": "w3", "icon": "dollar", "title": "Pricing before work starts", "text": "You'll know the price of the recommended work before we begin.", "sample": true },
+      { "id": "w4", "icon": "clock", "title": "Communication on timing", "text": "We confirm your appointment window and keep you updated.", "sample": true }
+    ],
+    "processHeading": "How it works",
+    "processSteps": [
+      { "id": "p1", "title": "Request service", "text": "Call us or send the form with a few details about the problem.", "sample": true },
+      { "id": "p2", "title": "We confirm & schedule", "text": "We follow up to confirm details and set an appointment window.", "sample": true },
+      { "id": "p3", "title": "Diagnosis & options", "text": "A technician inspects the issue and explains your options and pricing.", "sample": true },
+      { "id": "p4", "title": "Work completed", "text": "We complete the approved work and review it with you before we leave.", "sample": true }
+    ],
+    "aboutHeading": "About {business}",
+    "aboutText": "This is where your story goes. Write a few honest sentences about who you are, how long you've served {city}, and what customers can expect when they hire you.\n\nSample text: replace this before launch.",
+    "aboutSample": true,
+    "aboutImage": "",
+    "ctaHeading": "Need plumbing or HVAC help?",
+    "ctaText": "Call now or send a request online and we'll follow up to schedule service."
+  },
+  "services": [
+    {
+      "id": "s1", "slug": "leak-detection-repair", "name": "Leak Detection & Repair", "category": "plumbing", "icon": "droplet", "featured": true, "published": true, "sample": true,
+      "summary": "Find and fix leaks in supply lines, fixtures and drains before they cause bigger damage.",
+      "description": "A small leak can waste water and damage floors, walls and cabinets over time. Signs include a higher-than-usual water bill, damp spots, stained ceilings, musty odors, or the sound of running water when nothing is on.\n\nWe locate the source of the leak, explain what's causing it, and repair or replace the affected pipe, fitting or fixture.",
+      "bulletsHeading": "Common problems",
+      "bullets": ["Leaking pipes and fittings", "Under-sink and fixture leaks", "Water stains on ceilings or walls", "Unexplained increase in water bill"],
+      "faqs": [
+        { "q": "What should I do if I find a leak?", "a": "If water is actively leaking, shut off the nearest fixture valve or your home's main water shutoff, move belongings out of the way, and call for service." },
+        { "q": "How can I check for a hidden leak?", "a": "Turn off every faucet and water-using appliance, then check your water meter. If it keeps moving, water is likely leaking somewhere in the system." }
+      ],
+      "seoTitle": "", "seoDescription": ""
+    },
+    {
+      "id": "s2", "slug": "drain-cleaning", "name": "Drain Cleaning", "category": "plumbing", "icon": "pipe", "featured": true, "published": true, "sample": true,
+      "summary": "Clear slow or clogged sink, tub, shower and main drains.",
+      "description": "Slow drains, gurgling sounds and recurring clogs usually mean buildup in the line. Store-bought chemical cleaners may not clear the blockage and can be hard on some pipes.\n\nWe clear the clog with the right tools for the line and let you know if we see signs of a bigger problem, such as a damaged pipe or root intrusion.",
+      "bulletsHeading": "Common problems",
+      "bullets": ["Slow sink, tub or shower drains", "Clogged toilets", "Gurgling drains", "Backups in multiple fixtures"],
+      "faqs": [
+        { "q": "Why do several drains back up at once?", "a": "When more than one fixture backs up at the same time, the clog is often in a shared or main line rather than a single drain." }
+      ],
+      "seoTitle": "", "seoDescription": ""
+    },
+    {
+      "id": "s3", "slug": "water-heater-repair-installation", "name": "Water Heater Repair & Installation", "category": "plumbing", "icon": "heater", "featured": true, "published": true, "sample": true,
+      "summary": "Repair, replacement and installation for tank and tankless water heaters.",
+      "description": "No hot water, water that runs out quickly, rumbling noises, rusty water or leaks around the base are common signs that a water heater needs attention.\n\nWe diagnose the problem and explain whether a repair makes sense or whether replacement is the better option, including tank and tankless choices.",
+      "bulletsHeading": "Common problems",
+      "bullets": ["No hot water or not enough hot water", "Leaking tank or connections", "Popping or rumbling noises", "Discolored hot water"],
+      "faqs": [
+        { "q": "How do I know if I should repair or replace my water heater?", "a": "Age, the type of failure and repair cost all matter. A leaking tank usually means replacement, while parts like thermostats or heating elements can often be repaired." }
+      ],
+      "seoTitle": "", "seoDescription": ""
+    },
+    {
+      "id": "s4", "slug": "fixture-repair-installation", "name": "Faucet, Toilet & Fixture Service", "category": "plumbing", "icon": "wrench", "featured": false, "published": true, "sample": true,
+      "summary": "Repair or install faucets, toilets, sinks, garbage disposals and more.",
+      "description": "Dripping faucets, running toilets and worn-out fixtures waste water and are frustrating to live with.\n\nWe repair or replace fixtures and can install new ones you've purchased or help you choose replacements.",
+      "bulletsHeading": "Typical work",
+      "bullets": ["Dripping faucets", "Running or clogged toilets", "Garbage disposal replacement", "New fixture installation"],
+      "faqs": [],
+      "seoTitle": "", "seoDescription": ""
+    },
+    {
+      "id": "s5", "slug": "sewer-line-services", "name": "Sewer Line Services", "category": "plumbing", "icon": "pipe", "featured": false, "published": true, "sample": true,
+      "summary": "Diagnose and address sewer line clogs, backups and damage.",
+      "description": "Sewage odors, repeated backups or soggy spots in the yard can point to a problem with the main sewer line.\n\nWe inspect the line to find the cause and walk you through the options for clearing or repairing it.",
+      "bulletsHeading": "Warning signs",
+      "bullets": ["Repeated main line backups", "Sewage odors indoors or outside", "Gurgling toilets", "Wet or sunken areas in the yard"],
+      "faqs": [],
+      "seoTitle": "", "seoDescription": ""
+    },
+    {
+      "id": "s6", "slug": "ac-repair", "name": "Air Conditioning Repair", "category": "hvac", "icon": "snowflake", "featured": true, "published": true, "sample": true,
+      "summary": "Diagnose and repair central AC systems that aren't cooling properly.",
+      "description": "Warm air from the vents, short cycling, unusual noises, ice on the lines or water around the indoor unit are signs your air conditioner needs service.\n\nWe diagnose the cause, explain what we found, and give you repair options before any work begins.",
+      "bulletsHeading": "Common problems",
+      "bullets": ["AC blowing warm air", "System won't turn on", "Frozen coils or refrigerant lines", "Water leaking from the indoor unit"],
+      "faqs": [
+        { "q": "What can I check before calling for AC repair?", "a": "Make sure the thermostat is set to cool, check that the air filter isn't clogged, and confirm the breaker for the outdoor unit hasn't tripped." }
+      ],
+      "seoTitle": "", "seoDescription": ""
+    },
+    {
+      "id": "s7", "slug": "ac-installation-replacement", "name": "AC Installation & Replacement", "category": "hvac", "icon": "wind", "featured": false, "published": true, "sample": true,
+      "summary": "Replace an aging air conditioner or heat pump with a properly sized new system.",
+      "description": "If your system needs frequent repairs, struggles to keep up, or uses an older refrigerant, replacement may be worth considering.\n\nWe help you compare options, size the system for your home, and handle the installation.",
+      "bulletsHeading": "When to consider replacement",
+      "bullets": ["Frequent or costly repairs", "Uneven cooling between rooms", "Rising energy bills", "System is near the end of its expected life"],
+      "faqs": [
+        { "q": "Why does system sizing matter?", "a": "An oversized system can short cycle and leave humidity behind, while an undersized system may run constantly and still not keep up. Proper sizing is based on your home, not just the old unit." }
+      ],
+      "seoTitle": "", "seoDescription": ""
+    },
+    {
+      "id": "s8", "slug": "furnace-heating-repair", "name": "Furnace & Heating Repair", "category": "hvac", "icon": "flame", "featured": true, "published": true, "sample": true,
+      "summary": "Get your furnace or heating system working safely and reliably again.",
+      "description": "No heat, a furnace that cycles on and off, strange smells or noises, or a pilot or ignition problem all call for a professional diagnosis.\n\nWe inspect the system, identify the cause and explain repair options. If you ever smell gas, leave the home and call your gas utility or 911 from outside first.",
+      "bulletsHeading": "Common problems",
+      "bullets": ["No heat or not enough heat", "Furnace turns on and off frequently", "Ignition or pilot problems", "Unusual noises or smells"],
+      "faqs": [
+        { "q": "What should I check if my furnace won't turn on?", "a": "Confirm the thermostat is set to heat and has power, check that the filter isn't clogged, and make sure the furnace switch and breaker are on." }
+      ],
+      "seoTitle": "", "seoDescription": ""
+    },
+    {
+      "id": "s9", "slug": "heat-pump-services", "name": "Heat Pump Services", "category": "hvac", "icon": "thermometer", "featured": false, "published": true, "sample": true,
+      "summary": "Repair, maintenance and installation for heat pump systems.",
+      "description": "Heat pumps heat and cool your home, so problems can show up in any season.\n\nWe service and repair heat pumps and can help you decide whether a new heat pump is a good fit for your home.",
+      "bulletsHeading": "Typical work",
+      "bullets": ["Heat pump not heating or cooling", "Outdoor unit icing up", "Seasonal maintenance", "New heat pump installation"],
+      "faqs": [],
+      "seoTitle": "", "seoDescription": ""
+    },
+    {
+      "id": "s10", "slug": "hvac-maintenance", "name": "HVAC Maintenance", "category": "hvac", "icon": "calendar", "featured": true, "published": true, "sample": true,
+      "summary": "Seasonal tune-ups to keep heating and cooling systems running efficiently.",
+      "description": "Regular maintenance helps catch small problems early and keeps your system running as efficiently as it can.\n\nMany manufacturers recommend annual professional maintenance, and some require it to keep warranty coverage. Check your equipment's warranty terms for details.",
+      "bulletsHeading": "A typical visit includes",
+      "bullets": ["System inspection and testing", "Filter check", "Electrical connection check", "Drain line and coil inspection"],
+      "faqs": [
+        { "q": "How often should my HVAC system be serviced?", "a": "Once a year per system is a common recommendation: cooling equipment before summer and heating equipment before winter." }
+      ],
+      "seoTitle": "", "seoDescription": ""
+    },
+    {
+      "id": "s11", "slug": "indoor-air-quality", "name": "Indoor Air Quality", "category": "hvac", "icon": "fan", "featured": false, "published": true, "sample": true,
+      "summary": "Filtration, humidity control and ventilation options for a more comfortable home.",
+      "description": "Dust, dryness, excess humidity or stuffy rooms can often be improved through your HVAC system.\n\nWe can talk through options such as upgraded filtration, humidifiers, dehumidifiers and ventilation to address your specific concerns.",
+      "bulletsHeading": "Options may include",
+      "bullets": ["Upgraded air filtration", "Whole-home humidifiers", "Dehumidifiers", "Ventilation improvements"],
+      "faqs": [],
+      "seoTitle": "", "seoDescription": ""
+    }
+  ],
+  "products": [
+    { "id": "pr1", "name": "Maintenance Plan", "category": "Plans", "description": "Describe what your maintenance plan includes, how many visits per year, and any member benefits.", "price": "", "priceNote": "Ask about plan options", "image": "", "ctaLabel": "Ask about plans", "published": true, "sample": true },
+    { "id": "pr2", "name": "Tankless Water Heaters", "category": "Equipment", "description": "List the tankless brands or models you install and what's included with installation.", "price": "", "priceNote": "Quote after assessment", "image": "", "ctaLabel": "Request a quote", "published": true, "sample": true },
+    { "id": "pr3", "name": "Heat Pump Systems", "category": "Equipment", "description": "List the heat pump brands you install, available efficiency options, and any warranty details from the manufacturer.", "price": "", "priceNote": "Quote after assessment", "image": "", "ctaLabel": "Request a quote", "published": true, "sample": true }
+  ],
+  "productsHeading": "Equipment, plans & offers",
+  "productsIntro": "Pricing depends on your home and the equipment you choose. Contact us for a quote.",
+  "reviews": [],
+  "reviewsHeading": "What customers say",
+  "faqs": [
+    { "id": "f1", "q": "What should I do if a pipe bursts?", "a": "Shut off your home's main water valve right away, turn off the water heater, move valuables away from the water, and call a plumber. If water is near electrical outlets or panels, stay clear and shut off power only if you can do so safely.", "published": true, "sample": true },
+    { "id": "f2", "q": "How often should I replace my HVAC air filter?", "a": "It depends on the filter type, pets and household conditions. Many standard filters are checked monthly and replaced every one to three months; follow the guidance for your filter and system.", "published": true, "sample": true },
+    { "id": "f3", "q": "Should I repair or replace my air conditioner?", "a": "Consider the system's age, how often it needs repair, the cost of the repair compared with replacement, and its efficiency. A technician can explain the tradeoffs for your specific system.", "published": true, "sample": true },
+    { "id": "f4", "q": "Which areas do you serve?", "a": "We serve {city} and surrounding communities. See the list of service areas on this page or call {phone} to confirm.", "published": true, "sample": true }
+  ],
+  "legal": {
+    "privacyExtra": ""
+  }
+}
