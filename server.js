@@ -122,13 +122,14 @@ const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u0
 function validateLead(d, content) {
   const errors = {};
   const lead = {
-    name: clean(d.name, 100), phone: clean(d.phone, 30), email: clean(d.email, 120), zip: clean(d.zip, 10),
+    name: clean(d.name, 100), phone: clean(d.phone, 30), email: clean(d.email, 120), zip: clean(d.zip, 60),
     service: clean(d.service, 120), urgency: clean(d.urgency, 60), message: clean(d.message, 2000),
   };
   if (!lead.name) errors.name = 'Please enter your name.';
-  if ((lead.phone.match(/\d/g) || []).length < 10) errors.phone = 'Please enter a valid phone number.';
+  const us = (content.business.address.country || 'US') === 'US';
+  if ((lead.phone.match(/\d/g) || []).length < (us ? 10 : 7)) errors.phone = 'Please enter a valid phone number.';
   if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) errors.email = 'Please check your email address.';
-  if (!/^[A-Za-z0-9 -]{3,10}$/.test(lead.zip)) errors.zip = 'Please enter your ZIP code.';
+  if (us ? !/^[A-Za-z0-9 -]{3,10}$/.test(lead.zip) : lead.zip.length < 2) errors.zip = us ? 'Please enter your ZIP code.' : 'Please enter your community or area.';
   const allowed = new Set([...content.services.map((s) => s.name), 'Other / not sure']);
   if (!lead.service) errors.service = 'Please choose a service.';
   else if (!allowed.has(lead.service)) lead.service = 'Other / not sure';
@@ -144,7 +145,7 @@ function validateLead(d, content) {
 async function notify(lead, content) {
   const url = process.env.LEAD_WEBHOOK_URL || content.integrations.leadWebhookUrl;
   if (!url || !/^https:\/\//.test(url)) return;
-  const text = `New website lead for ${content.business.name}: ${lead.name} (${lead.phone}) — ${lead.service}${lead.urgency ? ', ' + lead.urgency : ''}${lead.zip ? ', ZIP ' + lead.zip : ''}`;
+  const text = `New website lead for ${content.business.name}: ${lead.name} (${lead.phone}) — ${lead.service}${lead.urgency ? ', ' + lead.urgency : ''}${lead.zip ? (us ? ', ZIP ' : ', area: ') + lead.zip : ''}`;
   try {
     await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, lead, business: content.business.name }), signal: AbortSignal.timeout(8000) });
   } catch (e) { console.error('[lead webhook] failed:', e.message); }

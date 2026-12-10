@@ -20,6 +20,15 @@ const PHOTO_SLOTS = [
   { slot: 'heat-pump', label: 'Heat Pump Services', search: 'air source heat pump outside house', alt: 'mini split heat pump outdoor unit', size: 'Landscape, about 1200px.' },
   { slot: 'hvac-maintenance', label: 'HVAC Maintenance', search: 'smart thermostat on wall', alt: 'replacing hvac air filter', size: 'Landscape, about 1200px.' },
   { slot: 'air-quality', label: 'Indoor Air Quality', search: 'ceiling air vent register', alt: 'air purifier in living room', size: 'Landscape, about 1200px.' },
+  { slot: 'renovation-hero', label: 'Homepage hero (renovation sites)', search: 'home renovation construction worker interior', alt: 'contractor building house concrete blocks', size: 'Landscape, 1920px wide or more. A dark overlay is applied.' },
+  { slot: 'home-renovation', label: 'Home Renovation & Remodeling', search: 'house interior renovation in progress', alt: 'renovated modern living room', size: 'Landscape, about 1200px.' },
+  { slot: 'construction', label: 'Building Construction & Additions', search: 'concrete block house construction', alt: 'construction worker laying blocks', size: 'Landscape, about 1200px.' },
+  { slot: 'repairs-alterations', label: 'Repairs & Alterations', search: 'contractor repairing wall plaster', alt: 'carpenter measuring wood on site', size: 'Landscape, about 1200px.' },
+  { slot: 'kitchen-renovation', label: 'Kitchen Renovation', search: 'modern kitchen remodel cabinets countertop', alt: 'kitchen renovation in progress', size: 'Landscape, about 1200px.' },
+  { slot: 'bathroom-renovation', label: 'Bathroom Renovation', search: 'modern bathroom remodel tiles shower', alt: 'bathroom tiling work', size: 'Landscape, about 1200px.' },
+  { slot: 'plumbing-installation', label: 'Plumbing Installation', search: 'new pvc plumbing pipes installation wall', alt: 'plumber installing pipes new construction', size: 'Landscape, about 1200px.' },
+  { slot: 'plumbing-repairs', label: 'Plumbing Repairs', search: 'plumber repairing pipe under sink', alt: 'leaking pipe repair wrench', size: 'Landscape, about 1200px.' },
+  { slot: 'water-tank', label: 'Water Tank & Pump Installation', search: 'black plastic water storage tank on roof', alt: 'water pump pressure tank installation', size: 'Landscape, about 1200px.' },
   { slot: 'about', label: 'About section (client only)', search: "Use the business's own photo: team, truck or shop. No stock photos.", alt: '', size: 'Landscape, about 1600px.', ownOnly: true },
 ];
 

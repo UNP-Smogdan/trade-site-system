@@ -97,6 +97,15 @@ insert into public.photo_slots (slot, label, search_idea, alt_idea, size_hint, o
   ('heat-pump', 'Heat Pump Services', 'air source heat pump outside house', 'mini split heat pump outdoor unit', 'Landscape, about 1200px.', false),
   ('hvac-maintenance', 'HVAC Maintenance', 'smart thermostat on wall', 'replacing hvac air filter', 'Landscape, about 1200px.', false),
   ('air-quality', 'Indoor Air Quality', 'ceiling air vent register', 'air purifier in living room', 'Landscape, about 1200px.', false),
+  ('renovation-hero', 'Homepage hero (renovation sites)', 'home renovation construction worker interior', 'contractor building house concrete blocks', 'Landscape, 1920px wide or more. A dark overlay is applied.', false),
+  ('home-renovation', 'Home Renovation & Remodeling', 'house interior renovation in progress', 'renovated modern living room', 'Landscape, about 1200px.', false),
+  ('construction', 'Building Construction & Additions', 'concrete block house construction', 'construction worker laying blocks', 'Landscape, about 1200px.', false),
+  ('repairs-alterations', 'Repairs & Alterations', 'contractor repairing wall plaster', 'carpenter measuring wood on site', 'Landscape, about 1200px.', false),
+  ('kitchen-renovation', 'Kitchen Renovation', 'modern kitchen remodel cabinets countertop', 'kitchen renovation in progress', 'Landscape, about 1200px.', false),
+  ('bathroom-renovation', 'Bathroom Renovation', 'modern bathroom remodel tiles shower', 'bathroom tiling work', 'Landscape, about 1200px.', false),
+  ('plumbing-installation', 'Plumbing Installation', 'new pvc plumbing pipes installation wall', 'plumber installing pipes new construction', 'Landscape, about 1200px.', false),
+  ('plumbing-repairs', 'Plumbing Repairs', 'plumber repairing pipe under sink', 'leaking pipe repair wrench', 'Landscape, about 1200px.', false),
+  ('water-tank', 'Water Tank & Pump Installation', 'black plastic water storage tank on roof', 'water pump pressure tank installation', 'Landscape, about 1200px.', false),
   ('about', 'About section (client only)', 'Use the business''s own photo: team, truck or shop. No stock photos.', '', 'Landscape, about 1600px.', true)
 on conflict (slot) do update set label = excluded.label, search_idea = excluded.search_idea,
   alt_idea = excluded.alt_idea, size_hint = excluded.size_hint, own_only = excluded.own_only;

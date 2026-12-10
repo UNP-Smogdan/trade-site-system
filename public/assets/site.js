@@ -111,9 +111,10 @@
     var errors = {};
     var v = function (n) { return (form.elements[n] && form.elements[n].value || '').trim(); };
     if (!v('name')) errors.name = 'Please enter your name.';
-    if ((v('phone').match(PHONE_RE) || []).length < 10) errors.phone = 'Please enter a valid phone number.';
+    var us = form.getAttribute('data-area') !== 'area';
+    if ((v('phone').match(PHONE_RE) || []).length < (us ? 10 : 7)) errors.phone = 'Please enter a valid phone number.';
     if (v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) errors.email = 'Please check your email address.';
-    if (!/^[A-Za-z0-9 -]{3,10}$/.test(v('zip'))) errors.zip = 'Please enter your ZIP code.';
+    if (us ? !/^[A-Za-z0-9 -]{3,10}$/.test(v('zip')) : v('zip').length < 2) errors.zip = us ? 'Please enter your ZIP code.' : 'Please enter your community or area.';
     if (!v('service')) errors.service = 'Please choose a service.';
     return errors;
   }

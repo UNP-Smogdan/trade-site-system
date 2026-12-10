@@ -15,7 +15,8 @@ const FONT_STACKS = {
   geometric: ['Avenir, "Avenir Next", Montserrat, Corbel, "URW Gothic", source-sans-pro, sans-serif'],
   classic: ['ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif', '"Iowan Old Style", "Palatino Linotype", "URW Palladio L", P052, Georgia, serif'],
 };
-const CATEGORY_LABEL = { plumbing: 'Plumbing', hvac: 'Heating & Cooling', other: 'Other services' };
+const isUS = (c) => !c.business.address.country || c.business.address.country === 'US';
+const CATEGORY_LABEL = { renovation: 'Construction & Renovation', plumbing: 'Plumbing', hvac: 'Heating & Cooling', other: 'Other services' };
 
 /** Only allow our own uploads or plain https URLs in src/href/style contexts. */
 function safeUrl(u) {
@@ -35,6 +36,7 @@ function createRenderer(content, opts = {}) {
   const t = (s) => fill(s, c);
   const tel = telHref(b.phone);
   const v = opts.assetVersion || '1';
+  const usAddr = isUS(c);
   const formEndpoint = opts.formEndpoint || '/api/leads';
   const base = c.site.baseUrl.replace(/\/+$/, '');
   const abs = (p) => (/^https?:\/\//.test(p) ? p : base + (p.startsWith('/') ? p : '/' + p));
@@ -79,8 +81,9 @@ function createRenderer(content, opts = {}) {
 
   function hoursList() {
     if (b.open247) return '<li><span>Every day</span><span>Open 24 hours</span></li>';
-    return b.hours.filter((h) => h.days.length)
-      .map((h) => `<li><span>${esc(daysLabel(h.days))}</span><span>${esc(time12(h.opens))} – ${esc(time12(h.closes))}</span></li>`).join('');
+    const list = b.hours.filter((h) => h.days.length);
+    if (!list.length) return '<li><span>Hours</span><span>Call to confirm</span></li>';
+    return list.map((h) => `<li><span>${esc(daysLabel(h.days))}</span><span>${esc(time12(h.opens))} – ${esc(time12(h.closes))}</span></li>`).join('');
   }
 
   function brand() {
@@ -93,7 +96,7 @@ function createRenderer(content, opts = {}) {
   function serviceOptions(selected) {
     const groups = {};
     for (const s of services) (groups[s.category] = groups[s.category] || []).push(s);
-    const order = ['plumbing', 'hvac', 'other'].filter((k) => groups[k]);
+    const order = ['renovation', 'plumbing', 'hvac', 'other'].filter((k) => groups[k]);
     const opt = (s) => `<option value="${esc(s.name)}"${selected === s.slug ? ' selected' : ''}>${esc(s.name)}</option>`;
     const body = order.length > 1
       ? order.map((k) => `<optgroup label="${esc(CATEGORY_LABEL[k])}">${groups[k].map(opt).join('')}</optgroup>`).join('')
@@ -107,13 +110,13 @@ function createRenderer(content, opts = {}) {
       ...(b.emergencyService ? ['Emergency'] : []),
       'As soon as possible', 'Within the next few days', 'Flexible / planning ahead',
     ];
-    return `<form class="lead-form${compact ? ' lead-form--compact' : ''}"${anchor ? ' id="quote"' : ''} method="post" action="${esc(formEndpoint)}" data-lead-form data-loc="${esc(loc)}" novalidate>
+    return `<form class="lead-form${compact ? ' lead-form--compact' : ''}"${anchor ? ' id="quote"' : ''} method="post" action="${esc(formEndpoint)}" data-lead-form data-loc="${esc(loc)}" data-area="${usAddr ? 'zip' : 'area'}" novalidate>
   <div class="form-head"><h2 class="form-title">${esc(heading)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
   <div class="form-grid">
     <div class="field"><label for="${id('name')}">Full name <span class="req" aria-hidden="true">*</span></label><input id="${id('name')}" name="name" autocomplete="name" required maxlength="100"></div>
     <div class="field"><label for="${id('phone')}">Phone <span class="req" aria-hidden="true">*</span></label><input id="${id('phone')}" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30"></div>
     <div class="field"><label for="${id('email')}">Email <span class="opt">(optional)</span></label><input id="${id('email')}" name="email" type="email" autocomplete="email" maxlength="120"></div>
-    <div class="field"><label for="${id('zip')}">ZIP code <span class="req" aria-hidden="true">*</span></label><input id="${id('zip')}" name="zip" inputmode="numeric" autocomplete="postal-code" required maxlength="10"></div>
+    <div class="field"><label for="${id('zip')}">${usAddr ? 'ZIP code' : 'Community / area'} <span class="req" aria-hidden="true">*</span></label><input id="${id('zip')}" name="zip" ${usAddr ? 'inputmode="numeric" autocomplete="postal-code" maxlength="10"' : 'autocomplete="address-level3" maxlength="60"'} required></div>
     <div class="field field--full"><label for="${id('service')}">What do you need help with? <span class="req" aria-hidden="true">*</span></label><select id="${id('service')}" name="service" required>${serviceOptions(service)}</select></div>
     <div class="field field--full"><label for="${id('urgency')}">How soon?</label><select id="${id('urgency')}" name="urgency">${urgency.map((u) => `<option>${esc(u)}</option>`).join('')}</select></div>
     <div class="field field--full"><label for="${id('message')}">Describe the problem <span class="opt">(optional)</span></label><textarea id="${id('message')}" name="message" rows="${compact ? 2 : 4}" maxlength="2000"></textarea></div>
@@ -393,7 +396,7 @@ ${ctaBand('home')}`;
   }
 
   function servicesIndex() {
-    const groups = ['plumbing', 'hvac', 'other'].map((k) => [k, services.filter((s) => s.category === k)]).filter(([, l]) => l.length);
+    const groups = ['renovation', 'plumbing', 'hvac', 'other'].map((k) => [k, services.filter((s) => s.category === k)]).filter(([, l]) => l.length);
     const crumbs = [{ name: 'Home', path: '/' }, { name: 'Services', path: '/services/' }];
     const main = `${pageHero(`Services${city ? ' in ' + city : ''}`, t(c.home.servicesIntro), crumbs)}
 ${groups.map(([k, l]) => `<section class="section"><div class="container">${groups.length > 1 ? `<div class="section-head section-head--left"><h2>${esc(CATEGORY_LABEL[k])}</h2></div>` : ''}${servicesGrid(l)}</div></section>`).join('')}
@@ -497,7 +500,7 @@ ${reviewsBlock()}${areasBlock()}${ctaBand('about')}`;
   ${!c.site.privacyReviewed ? '<p class="sample-note">Template policy — have the business (and its legal advisor, if needed) review this page before launch.</p>' : ''}
   <p>This policy explains how ${esc(b.legalName || b.name)} ("we") collects and uses information through this website.</p>
   <h2>Information you give us</h2>
-  <p>When you submit a service request we collect the details you enter, such as your name, phone number, email, ZIP code and a description of the problem. We use this information only to respond to your request, schedule and provide service, and keep records of our work for you.</p>
+  <p>When you submit a service request we collect the details you enter, such as your name, phone number, email, ${usAddr ? 'ZIP code' : 'community or area'} and a description of the problem. We use this information only to respond to your request, schedule and provide service, and keep records of our work for you.</p>
   <h2>Information collected automatically</h2>
   <p>Our web server keeps standard technical logs (such as IP address and browser type) for security and troubleshooting. ${analyticsUsed ? 'With your consent, we also use analytics and advertising tools (such as Google Analytics, Google Tag Manager or Meta Pixel) that use cookies to measure site usage and the effectiveness of our advertising. You can decline these cookies in the banner shown on your first visit, or by clearing your browser storage.' : 'We do not currently use third-party analytics or advertising cookies.'}</p>
   <h2>Sharing</h2>

@@ -5,6 +5,7 @@ const { DAY_SCHEMA } = require('./util');
 function businessType(industry) {
   if (industry === 'plumbing') return 'Plumber';
   if (industry === 'hvac') return 'HVACBusiness';
+  if (industry === 'renovation') return ['GeneralContractor', 'Plumber'];
   return ['Plumber', 'HVACBusiness'];
 }
 

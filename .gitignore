@@ -6,3 +6,7 @@ clients/_starter/leads.json
 clients/_starter/users.json
 clients/_starter/history/
 .env
+# First client: commit the site content only (never users.json / leads.json / uploads)
+!clients/prestige-renovation-group/
+clients/prestige-renovation-group/*
+!clients/prestige-renovation-group/content.json

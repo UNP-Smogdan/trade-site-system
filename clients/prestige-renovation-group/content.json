@@ -1,0 +1,433 @@
+{
+  "meta": {
+    "schemaVersion": 1,
+    "updatedAt": "",
+    "updatedBy": ""
+  },
+  "site": {
+    "demoMode": true,
+    "baseUrl": "https://www.example.com",
+    "language": "en-JM",
+    "industry": "renovation",
+    "privacyReviewed": false
+  },
+  "business": {
+    "name": "Prestige Renovation Group",
+    "legalName": "",
+    "tagline": "Construction, Renovation & Plumbing",
+    "phone": "(555) 555-0100",
+    "email": "hello@example.com",
+    "showAddress": false,
+    "address": {
+      "street": "",
+      "city": "Runaway Bay",
+      "region": "St. Ann",
+      "postalCode": "",
+      "country": "JM"
+    },
+    "open247": false,
+    "hours": [],
+    "hoursNote": "",
+    "emergencyService": false,
+    "emergencyNote": "",
+    "licenses": [],
+    "insured": false,
+    "bonded": false,
+    "yearFounded": "",
+    "priceRange": "",
+    "highlights": [],
+    "serviceAreas": [
+      "Runaway Bay",
+      "St. Ann"
+    ],
+    "financing": {
+      "enabled": false,
+      "text": "",
+      "url": ""
+    },
+    "social": {
+      "google": "",
+      "facebook": "",
+      "instagram": "",
+      "yelp": "",
+      "nextdoor": "",
+      "bbb": ""
+    }
+  },
+  "theme": {
+    "primary": "#14325C",
+    "accent": "#9A6B12",
+    "dark": "#0B1626",
+    "font": "system",
+    "radius": "14",
+    "logo": "",
+    "heroImage": "/assets/photos/renovation-hero.jpg",
+    "ogImage": ""
+  },
+  "seo": {
+    "titleTemplate": "%s | {business}",
+    "homeTitle": "Construction, Renovation & Plumbing in {city}, {region} | {business}",
+    "homeDescription": "{business} provides construction, renovation, building repairs and plumbing installation and repairs in {city}, {region}, Jamaica. Call {phone} or request a quote online.",
+    "googleSiteVerification": "",
+    "bingSiteVerification": ""
+  },
+  "analytics": {
+    "ga4Id": "",
+    "gtmId": "",
+    "metaPixelId": "",
+    "requireConsent": true
+  },
+  "integrations": {
+    "leadWebhookUrl": "",
+    "leadNotifyEmailNote": ""
+  },
+  "home": {
+    "heroEyebrow": "{city}, {region}",
+    "heroHeadline": "Construction, renovation & plumbing in {city}",
+    "heroSubhead": "Tell us about your project and we'll follow up to discuss the work and arrange a visit. Building, renovation, repairs and plumbing, handled by one team.",
+    "primaryCta": "Request a Quote",
+    "servicesHeading": "What we do",
+    "servicesIntro": "Choose a service to learn more, or contact us and describe your project.",
+    "whyHeading": "What to expect when you call {business}",
+    "whyImage": "/assets/photos/repairs-alterations.jpg",
+    "whyUs": [
+      {
+        "id": "w1",
+        "icon": "chat",
+        "title": "Clear explanations",
+        "text": "We explain what we find and walk through your options before work begins.",
+        "sample": true
+      },
+      {
+        "id": "w2",
+        "icon": "home",
+        "title": "Respect for your home",
+        "text": "We protect floors and work areas and clean up when the job is done.",
+        "sample": true
+      },
+      {
+        "id": "w3",
+        "icon": "dollar",
+        "title": "Pricing before work starts",
+        "text": "You'll know the price of the recommended work before we begin.",
+        "sample": true
+      },
+      {
+        "id": "w4",
+        "icon": "clock",
+        "title": "Communication on timing",
+        "text": "We confirm your appointment window and keep you updated.",
+        "sample": true
+      }
+    ],
+    "processHeading": "How it works",
+    "processSteps": [
+      {
+        "id": "p1",
+        "title": "Tell us about the project",
+        "text": "Call or send the form with a short description of what you need.",
+        "sample": true
+      },
+      {
+        "id": "p2",
+        "title": "Site visit",
+        "text": "We arrange a time to see the space and talk through the work.",
+        "sample": true
+      },
+      {
+        "id": "p3",
+        "title": "Scope & price",
+        "text": "You get a clear scope of work and price before anything starts.",
+        "sample": true
+      },
+      {
+        "id": "p4",
+        "title": "Work completed",
+        "text": "We complete the agreed work and walk through it with you.",
+        "sample": true
+      }
+    ],
+    "aboutHeading": "About {business}",
+    "aboutText": "Prestige Renovation Group is a registered Jamaican business based in Runaway Bay, St. Ann, carrying on construction, renovation, and plumbing installation and repairs.\n\nSample text: add a few honest sentences about the owners, your experience and how you work, then untick Sample.",
+    "aboutSample": true,
+    "aboutImage": "",
+    "ctaHeading": "Planning a project?",
+    "ctaText": "Call or send a request online and we'll follow up to talk through your project."
+  },
+  "services": [
+    {
+      "id": "s1",
+      "slug": "home-renovation",
+      "name": "Home Renovation & Remodeling",
+      "category": "renovation",
+      "icon": "home",
+      "image": "/assets/photos/home-renovation.jpg",
+      "featured": true,
+      "published": true,
+      "sample": false,
+      "summary": "Update and improve your home, from a single room to a full renovation.",
+      "description": "Whether you want to modernise a dated space, change a layout, or bring an older property back into good condition, we plan the work with you before anything starts.\n\nWe talk through what you want, look at the space, and give you a clear scope of work so you know what's included.",
+      "bulletsHeading": "Work we can help with",
+      "bullets": [
+        "Interior renovations and upgrades",
+        "Layout changes and room improvements",
+        "Flooring, walls and finishes",
+        "Renovating older or worn properties"
+      ],
+      "faqs": [
+        {
+          "q": "How do I get a price for a renovation?",
+          "a": "Send a request with a short description of the project. We follow up to arrange a visit, look at the space and discuss the work before giving you a price."
+        }
+      ],
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "id": "s2",
+      "slug": "building-construction",
+      "name": "Building Construction & Additions",
+      "category": "renovation",
+      "icon": "building",
+      "image": "/assets/photos/construction.jpg",
+      "featured": true,
+      "published": true,
+      "sample": false,
+      "summary": "Construction of new buildings and additions, including concrete structures.",
+      "description": "From a new structure to an extra room or addition on an existing building, we handle construction work on site.\n\nTell us about your plans and we'll discuss the scope, timeline and next steps with you.",
+      "bulletsHeading": "Projects include",
+      "bullets": [
+        "New building construction",
+        "Room additions and extensions",
+        "Concrete structures on site",
+        "Prefabricated structures"
+      ],
+      "faqs": [
+        {
+          "q": "Do you work from existing plans?",
+          "a": "Yes. If you already have drawings, share them when you request a quote so we can review them before the site visit."
+        }
+      ],
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "id": "s3",
+      "slug": "repairs-alterations",
+      "name": "Building Repairs & Alterations",
+      "category": "renovation",
+      "icon": "hammer",
+      "image": "/assets/photos/repairs-alterations.jpg",
+      "featured": true,
+      "published": true,
+      "sample": false,
+      "summary": "Repairs and changes to existing buildings, done properly.",
+      "description": "Damage, wear and changing needs mean buildings need repair and alteration over time. We assess what needs to be done and explain your options.\n\nFrom fixing damage to altering a space to suit how you use it now, we'll agree on the work before we start.",
+      "bulletsHeading": "Common jobs",
+      "bullets": [
+        "Structural and general building repairs",
+        "Wall, roof and ceiling repairs",
+        "Doors, windows and openings",
+        "Alterations to existing spaces"
+      ],
+      "faqs": [
+        {
+          "q": "Can you repair damage after a storm?",
+          "a": "Contact us with photos and a description of the damage. We will arrange a visit to assess what repairs are needed."
+        }
+      ],
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "id": "s4",
+      "slug": "plumbing-installation",
+      "name": "Plumbing Installation",
+      "category": "plumbing",
+      "icon": "pipe",
+      "image": "/assets/photos/plumbing-installation.jpg",
+      "featured": true,
+      "published": true,
+      "sample": false,
+      "summary": "Plumbing for new builds, renovations and upgrades.",
+      "description": "Good plumbing starts with a proper installation. We install water supply and drainage for new construction, additions and renovations, and fit new fixtures.\n\nBecause we also do construction and renovation, plumbing can be planned together with the rest of your project.",
+      "bulletsHeading": "Installation work",
+      "bullets": [
+        "Water supply lines",
+        "Drainage and waste pipes",
+        "Sinks, toilets, showers and fixtures",
+        "Plumbing for renovations and additions"
+      ],
+      "faqs": [
+        {
+          "q": "Can you do the plumbing as part of my renovation?",
+          "a": "Yes. Plumbing installation and repairs are part of our registered business, so it can be planned together with your construction or renovation work."
+        }
+      ],
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "id": "s5",
+      "slug": "plumbing-repairs",
+      "name": "Plumbing Repairs",
+      "category": "plumbing",
+      "icon": "wrench",
+      "image": "/assets/photos/plumbing-repairs.jpg",
+      "featured": true,
+      "published": true,
+      "sample": false,
+      "summary": "Leaks, blockages and broken fixtures repaired.",
+      "description": "A leak or blocked drain can quickly damage a home. We find the cause of the problem, explain it, and repair or replace the affected pipe, fitting or fixture.",
+      "bulletsHeading": "Common problems",
+      "bullets": [
+        "Leaking pipes and fittings",
+        "Blocked drains",
+        "Running or broken toilets",
+        "Dripping taps and faulty fixtures"
+      ],
+      "faqs": [
+        {
+          "q": "What should I do if a pipe is leaking?",
+          "a": "Turn off the water at the nearest valve or the main supply, move belongings out of the way, and contact us."
+        }
+      ],
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "id": "s6",
+      "slug": "kitchen-renovation",
+      "name": "Kitchen Renovation",
+      "category": "renovation",
+      "icon": "ruler",
+      "image": "/assets/photos/kitchen-renovation.jpg",
+      "featured": false,
+      "published": true,
+      "sample": true,
+      "summary": "New cabinets, countertops, plumbing and finishes for your kitchen.",
+      "description": "SAMPLE: confirm you offer this, then edit and untick Sample.\n\nWe renovate kitchens including layout, cabinets, countertops, plumbing and finishes.",
+      "bulletsHeading": "Includes",
+      "bullets": [
+        "Layout and cabinet changes",
+        "Countertops and backsplash",
+        "Sink and plumbing work"
+      ],
+      "faqs": [],
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "id": "s7",
+      "slug": "bathroom-renovation",
+      "name": "Bathroom Renovation",
+      "category": "renovation",
+      "icon": "droplet",
+      "image": "/assets/photos/bathroom-renovation.jpg",
+      "featured": false,
+      "published": true,
+      "sample": true,
+      "summary": "Bathroom upgrades including tiling, fixtures and plumbing.",
+      "description": "SAMPLE: confirm you offer this, then edit and untick Sample.\n\nWe renovate bathrooms including tiling, showers, toilets, vanities and the plumbing behind them.",
+      "bulletsHeading": "Includes",
+      "bullets": [
+        "Tiling and waterproofing",
+        "Shower, toilet and vanity installation",
+        "Plumbing changes"
+      ],
+      "faqs": [],
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    {
+      "id": "s8",
+      "slug": "water-tank-pump",
+      "name": "Water Tank & Pump Installation",
+      "category": "plumbing",
+      "icon": "droplet",
+      "image": "/assets/photos/water-tank.jpg",
+      "featured": false,
+      "published": true,
+      "sample": true,
+      "summary": "Water storage tanks and pumps installed and connected.",
+      "description": "SAMPLE: confirm you offer this, then edit and untick Sample.\n\nWe install and connect water storage tanks and pumps so your home keeps reliable water pressure.",
+      "bulletsHeading": "Includes",
+      "bullets": [
+        "Tank installation and connection",
+        "Pump installation",
+        "Pressure problems"
+      ],
+      "faqs": [],
+      "seoTitle": "",
+      "seoDescription": ""
+    }
+  ],
+  "products": [
+    {
+      "id": "pr1",
+      "name": "Maintenance Plan",
+      "category": "Plans",
+      "description": "Describe what your maintenance plan includes, how many visits per year, and any member benefits.",
+      "price": "",
+      "priceNote": "Ask about plan options",
+      "image": "",
+      "ctaLabel": "Ask about plans",
+      "published": true,
+      "sample": true
+    },
+    {
+      "id": "pr2",
+      "name": "Tankless Water Heaters",
+      "category": "Equipment",
+      "description": "List the tankless brands or models you install and what's included with installation.",
+      "price": "",
+      "priceNote": "Quote after assessment",
+      "image": "",
+      "ctaLabel": "Request a quote",
+      "published": true,
+      "sample": true
+    },
+    {
+      "id": "pr3",
+      "name": "Heat Pump Systems",
+      "category": "Equipment",
+      "description": "List the heat pump brands you install, available efficiency options, and any warranty details from the manufacturer.",
+      "price": "",
+      "priceNote": "Quote after assessment",
+      "image": "",
+      "ctaLabel": "Request a quote",
+      "published": true,
+      "sample": true
+    }
+  ],
+  "productsHeading": "Equipment, plans & offers",
+  "productsIntro": "Pricing depends on your home and the equipment you choose. Contact us for a quote.",
+  "reviews": [],
+  "reviewsHeading": "What customers say",
+  "faqs": [
+    {
+      "id": "f1",
+      "q": "What areas do you serve?",
+      "a": "We are based in Runaway Bay, St. Ann. Contact us with your location and we will let you know if we can take on your project.",
+      "published": true,
+      "sample": false
+    },
+    {
+      "id": "f2",
+      "q": "Do you handle both construction and plumbing?",
+      "a": "Yes. Our registered business covers construction, renovation, building repairs and alterations, and plumbing installation and repairs, so one team can handle the whole job.",
+      "published": true,
+      "sample": false
+    },
+    {
+      "id": "f3",
+      "q": "How do I get a quote?",
+      "a": "Use the request form or call us with a short description of the project. We follow up to arrange a visit before giving a price.",
+      "published": true,
+      "sample": false
+    }
+  ],
+  "legal": {
+    "privacyExtra": ""
+  }
+}

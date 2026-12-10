@@ -13,7 +13,7 @@ const DEFAULTS = JSON.parse(fs.readFileSync(STARTER, 'utf8'));
 /** Top-level keys a "client" role cannot change (theme, tracking, SEO plumbing). */
 const AGENCY_ONLY = ['site', 'theme', 'seo', 'analytics', 'integrations'];
 const FONTS = ['system', 'humanist', 'geometric', 'classic'];
-const CATEGORIES = ['plumbing', 'hvac', 'other'];
+const CATEGORIES = ['renovation', 'plumbing', 'hvac', 'other'];
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 
@@ -37,7 +37,7 @@ function normalize(input) {
   if (!FONTS.includes(t.font)) t.font = 'system';
   const r = parseInt(t.radius, 10);
   t.radius = String(Number.isFinite(r) ? Math.max(0, Math.min(28, r)) : 14);
-  if (!['plumbing', 'hvac', 'both'].includes(c.site.industry)) c.site.industry = 'both';
+  if (!['plumbing', 'hvac', 'both', 'renovation'].includes(c.site.industry)) c.site.industry = 'both';
   c.site.baseUrl = str(c.site.baseUrl, 300).trim().replace(/\/+$/, '') || DEFAULTS.site.baseUrl;
 
   const listKeys = ['services', 'products', 'reviews', 'faqs'];

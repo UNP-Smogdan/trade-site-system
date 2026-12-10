@@ -56,7 +56,7 @@
       { type: 'heading', label: 'Location & service area' },
       { k: 'address', type: 'group', label: 'Address', full: true, fields: [
         { k: 'street', label: 'Street address' }, { k: 'city', label: 'City', req: true },
-        { k: 'region', label: 'State / region', req: true }, { k: 'postalCode', label: 'ZIP / postal code' },
+        { k: 'region', label: 'State / parish / region', req: true }, { k: 'postalCode', label: 'ZIP / postal code' }, { k: 'country', label: 'Country code', help: 'Two letters: US, JM, CA… Outside the US the form asks for community/area instead of ZIP.' },
       ] },
       { k: 'showAddress', type: 'checkbox', label: 'Show street address publicly', help: 'Leave off if you work from home or are a service-area business (no storefront).', full: true },
       { k: 'serviceAreas', type: 'tags', label: 'Service areas (one per line)', help: 'Real cities, towns or neighborhoods you serve.', full: true },
@@ -113,7 +113,7 @@
       SAMPLE, PUBLISHED,
       { k: 'featured', type: 'checkbox', label: 'Feature on homepage' },
       { k: 'name', label: 'Service name', req: true }, { k: 'slug', label: 'URL slug', help: 'Page address: /services/slug/. Changing it changes the URL.' },
-      { k: 'category', type: 'select', label: 'Category', options: [['plumbing', 'Plumbing'], ['hvac', 'Heating & Cooling'], ['other', 'Other']] },
+      { k: 'category', type: 'select', label: 'Category', options: [['renovation', 'Construction & Renovation'], ['plumbing', 'Plumbing'], ['hvac', 'Heating & Cooling'], ['other', 'Other']] },
       { k: 'icon', type: 'select', label: 'Icon', options: ICONS },
       { k: 'image', type: 'image', label: 'Photo', full: true, help: 'Shown on the service card and at the top of the service page. Upload your own or pick a stock photo. With no photo, the icon is shown.' },
       { k: 'summary', type: 'textarea', label: 'Short summary', full: true, rows: 2, help: 'Shown on service cards and as the page intro.' },
@@ -175,7 +175,7 @@
       { title: 'Site', path: 'site', fields: [
         { k: 'demoMode', type: 'checkbox', label: 'Demo mode (noindex + demo banner + shows sample content)', full: true },
         { k: 'baseUrl', type: 'url', label: 'Live website address', help: 'e.g. https://www.yourbusiness.com — used for canonical URLs and the sitemap.' },
-        { k: 'industry', type: 'select', label: 'Business type (search data)', options: [['both', 'Plumbing + HVAC'], ['plumbing', 'Plumbing'], ['hvac', 'HVAC']] },
+        { k: 'industry', type: 'select', label: 'Business type (search data)', options: [['both', 'Plumbing + HVAC'], ['plumbing', 'Plumbing'], ['hvac', 'HVAC'], ['renovation', 'Construction / renovation + plumbing']] },
         { k: 'language', label: 'Language code' },
         { k: 'privacyReviewed', type: 'checkbox', label: 'Privacy policy reviewed by the business', full: true },
       ] },
@@ -411,13 +411,14 @@
     main.append(h('div', { class: 'two-col' }, recent, h('div', null, launch, quick)));
   }
 
+  const areaLabel = () => ((S.content && S.content.business.address.country) || 'US') === 'US' ? 'ZIP' : 'Area';
   const STATUSES = ['new', 'contacted', 'scheduled', 'won', 'lost', 'spam'];
   function leadTable(list) {
     return h('table', { class: 'leads' },
-      h('thead', null, h('tr', null, ['Received', 'Name', 'Phone', 'Service', 'ZIP', 'Status'].map((x) => h('th', null, x)))),
+      h('thead', null, h('tr', null, ['Received', 'Name', 'Phone', 'Service', areaLabel(), 'Status'].map((x) => h('th', null, x)))),
       h('tbody', null, list.map((l) => h('tr', { class: l.status === 'new' ? 'is-new' : '', tabindex: 0, onclick: () => openLead(l), onkeydown: (e) => { if (e.key === 'Enter') openLead(l); } },
         h('td', { 'data-l': 'Received' }, fmtDate(l.createdAt)), h('td', null, h('strong', null, l.name)), h('td', { 'data-l': 'Phone' }, l.phone),
-        h('td', { 'data-l': 'Service' }, l.service, l.urgency === 'Emergency' ? h('span', { class: 'badge b-err' }, ' Emergency') : ''), h('td', { 'data-l': 'ZIP' }, l.zip),
+        h('td', { 'data-l': 'Service' }, l.service, l.urgency === 'Emergency' ? h('span', { class: 'badge b-err' }, ' Emergency') : ''), h('td', { 'data-l': areaLabel() }, l.zip),
         h('td', null, h('span', { class: 'badge b-' + l.status }, l.status))))));
   }
 
@@ -427,7 +428,7 @@
     const counts = Object.fromEntries(STATUSES.map((s) => [s, S.leads.filter((l) => l.status === s).length]));
     main.append(h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Leads'), h('p', { class: 'muted' }, 'Service requests submitted through the website.')),
       h('a', { class: 'btn', href: '/admin/api/leads.csv' }, 'Export CSV')));
-    const q = h('input', { class: 'search', type: 'search', placeholder: 'Search name, phone, ZIP…', value: S.leadQuery, 'aria-label': 'Search leads', oninput: (e) => { S.leadQuery = e.target.value; draw(); } });
+    const q = h('input', { class: 'search', type: 'search', placeholder: 'Search name, phone, area…', value: S.leadQuery, 'aria-label': 'Search leads', oninput: (e) => { S.leadQuery = e.target.value; draw(); } });
     const chips = h('div', { class: 'chipset' }, [['all', `All (${S.leads.length})`], ...STATUSES.map((s) => [s, `${s[0].toUpperCase() + s.slice(1)} (${counts[s]})`])].map(([v, l]) =>
       h('button', { class: 'chip' + (S.leadFilter === v ? ' on' : ''), type: 'button', onclick: () => { S.leadFilter = v; viewLeads(); } }, l)));
     const box = h('div');
@@ -453,7 +454,7 @@
     const dr = h('aside', { class: 'drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Lead details' },
       h('div', { class: 'page-head' }, h('div', null, h('h1', null, l.name), h('p', { class: 'muted' }, fmtDate(l.createdAt))), h('button', { class: 'btn btn-sm', type: 'button', onclick: close }, 'Close')),
       h('div', { class: 'quick' }, h('a', { class: 'btn btn-primary', href: 'tel:' + digits }, 'Call'), h('a', { class: 'btn', href: 'sms:' + digits }, 'Text'), l.email ? h('a', { class: 'btn', href: 'mailto:' + l.email }, 'Email') : null),
-      h('dl', null, row('Phone', l.phone), row('Email', l.email), row('ZIP', l.zip), row('Service', l.service), row('How soon', l.urgency), row('Message', l.message),
+      h('dl', null, row('Phone', l.phone), row('Email', l.email), row(areaLabel(), l.zip), row('Service', l.service), row('How soon', l.urgency), row('Message', l.message),
         row('Form', src.formLocation), row('Page', src.page), row('Landing page', src.landingPage), row('Referrer', src.referrer),
         row('Campaign', [src.utm_source, src.utm_medium, src.utm_campaign].filter(Boolean).join(' / ')), row('Ad click', src.gclid ? 'Google Ads' : src.fbclid ? 'Meta' : src.msclkid ? 'Microsoft Ads' : '')),
       h('div', { class: 'f' }, h('label', { for: 'ls' }, 'Status'), sel),

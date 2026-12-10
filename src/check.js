@@ -27,7 +27,7 @@ function runChecks(c) {
   if (!b.serviceAreas.length) warn('No service areas listed. Local SEO works best with real towns you serve.', 'business');
   if (b.showAddress && !b.address.street) warn('"Show address" is on but no street address is entered.', 'business');
   if (!b.open247 && !b.hours.length) warn('No business hours entered.', 'business');
-  if (!b.licenses.length) warn('No license numbers entered. Add them if your state requires or issues one.', 'business');
+  if (!b.licenses.length) warn('No license numbers entered. Add them if your state, parish or trade body issues one.', 'business');
 
   const count = (arr) => (arr || []).filter((i) => i.sample && i.published !== false).length;
   const sampleServices = count(c.services);
