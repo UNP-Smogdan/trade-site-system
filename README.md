@@ -83,11 +83,12 @@ clients/_starter/       the template every client is copied from
 clients/<slug>/         content.json, users.json, leads.json, uploads/, history/
 scripts/sitectl.js      multi-client server management (add, suspend, resume, backup...)
 ops/                    setup-server.sh, systemd unit, sitectl wrapper
-docs/                   AWS-HOSTING, CUSTOMIZATION, SEO, ANALYTICS, DEPLOYMENT, LAUNCH-CHECKLIST
+docs/                   AWS-HOSTING, SUPABASE, PHOTOS, CUSTOMIZATION, SEO, ANALYTICS, DEPLOYMENT, LAUNCH-CHECKLIST
 ```
 
 ## Docs
 - [Photos](docs/PHOTOS.md): stock photo slots and where to get free real photos
+- [Supabase database + photo storage](docs/SUPABASE.md): store clients, users, leads and photos in Supabase; upload photos into named slots
 - [Customization](docs/CUSTOMIZATION.md): brand, copy, adding fields, sections and pages
 - [SEO](docs/SEO.md): what's built in and what to do per client
 - [Analytics plan](docs/ANALYTICS.md): events, conversions, GTM setup and reporting

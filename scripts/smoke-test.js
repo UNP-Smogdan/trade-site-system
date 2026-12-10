@@ -12,10 +12,10 @@ fs.copyFileSync(path.join(__dirname, '../clients/_starter/content.json'), path.j
 fs.writeFileSync(path.join(dir, 'users.json'), JSON.stringify([{ username: 'agency', role: 'agency', ...hashPassword('agency-pass-123') }, { username: 'owner', role: 'client', ...hashPassword('owner-pass-123') }]));
 process.env.CLIENT_DIR = dir;
 process.env.STATUS_TTL_MS = '0';
-const { server } = require('../server');
+const { server, start } = require('../server');
 
 (async () => {
-  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  await start(0, '127.0.0.1');
   const base = `http://127.0.0.1:${server.address().port}`;
   const req = async (p, o = {}) => { const r = await fetch(base + p, { redirect: 'manual', ...o }); return { r, text: await r.text() }; };
   let pass = 0; const ok = (c, m) => { assert.ok(c, m); pass++; console.log('  ✓', m); };

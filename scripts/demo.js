@@ -16,6 +16,6 @@ if (!fs.existsSync(path.join(dir, 'content.json'))) {
   console.log(`\n  Demo client created. Admin login: agency / ${pw}`);
 }
 process.env.CLIENT_DIR = dir;
-require('../server').server.listen(+process.env.PORT || 3000, () => {
+require('../server').start(+process.env.PORT || 3000, process.env.HOST || '0.0.0.0').then(() => {
   console.log(`  Site:  http://localhost:${process.env.PORT || 3000}/\n  Admin: http://localhost:${process.env.PORT || 3000}/admin\n`);
 });

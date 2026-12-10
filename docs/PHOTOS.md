@@ -6,6 +6,8 @@ Two kinds of photos:
 1. **Shared stock photos** in `public/assets/photos/`. Every client can use them, and they're picked with **Stock photo** in the admin. The starter template points to the filenames below.
 2. **A client's own photos**, uploaded with **Upload image** in the admin and stored in `clients/<slug>/uploads/`. Always better: real photos of the business's own work, trucks and team build the most trust.
 
+> **Using Supabase?** Upload these same file names to the `site-photos` bucket instead (see [SUPABASE.md](SUPABASE.md)). The admin **Photos** page shows which slots are still empty.
+
 ## Honesty rules
 - Use stock photos only for **generic subjects**: pipes, equipment, tools, fixtures. Don't use a stock photo of a person in a way that suggests they work for the client.
 - The **About** photo must show the real business (the admin has no stock option there).

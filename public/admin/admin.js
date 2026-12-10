@@ -200,6 +200,7 @@
       ] },
     ] },
     { group: 'Launch & account' },
+    { id: 'photos', label: 'Photos', view: viewPhotos },
     { id: 'checklist', label: 'Launch checklist', view: viewChecklist },
     { id: 'history', label: 'Version history', view: viewHistory },
     { id: 'account', label: 'Account', view: viewAccount },
@@ -266,7 +267,9 @@
       }
       case 'image': {
         const prev = h('div', { class: 'img-prev' }, val ? '' : 'No image');
-        if (val) prev.style.backgroundImage = `url("${String(val).replace(/["\\]/g, '')}")`;
+        const shown = (S.photoMap && S.photoMap[slotKey(val)]) || val;
+        if (val && /^\/assets\/photos\//.test(val) && !(S.photoMap && S.photoMap[slotKey(val)])) prev.textContent = 'Slot empty';
+        else if (val) prev.style.backgroundImage = `url("${String(shown).replace(/["\\]/g, '')}")`;
         const file = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: true, onchange: async (e) => {
           const fl = e.target.files[0]; if (!fl) return;
           if (fl.size > 5 * 1024 * 1024) return toast('Image must be under 5 MB', true);
@@ -275,9 +278,9 @@
         } });
         const stockBtn = f.noStock ? null : h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
           try {
-            const list = await api('GET', '/photos');
-            if (!list.length) return toast('No stock photos installed yet (see docs/PHOTOS.md)', true);
-            openStockPicker(list, (u) => { set(u); rerender(); });
+            const { library } = await api('GET', '/photos');
+            if (!library.length) return toast('No photos uploaded yet. See the Photos page.', true);
+            openStockPicker(library, (u) => { set(u); rerender(); });
           } catch (err) { toast(err.message, true); }
         } }, 'Stock photo');
         return fieldWrap(f, h('div', { class: 'img-field' }, prev, file,
@@ -301,13 +304,40 @@
     const bg = h('div', { class: 'drawer-bg', onclick: close });
     const dr = h('aside', { class: 'drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Stock photos' },
       h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Stock photos'), h('p', { class: 'muted small' }, 'Free Unsplash photos bundled with the site. Real photos of your own work are better when you have them.')), h('button', { class: 'btn btn-sm', type: 'button', onclick: close }, 'Close')),
-      h('div', { class: 'stock-grid' }, list.map((u) => {
-        const b = h('button', { type: 'button', class: 'stock-item', title: u.split('/').pop(), onclick: () => { pick(u); close(); toast('Photo selected — remember to save'); } });
-        b.style.backgroundImage = `url("${u}")`;
-        b.append(h('span', null, u.split('/').pop().replace(/\.\w+$/, '').replace(/-/g, ' ')));
+      h('div', { class: 'stock-grid' }, list.map((p) => {
+        // Store the slot reference, so replacing the file in storage updates every page that uses it.
+        const b = h('button', { type: 'button', class: 'stock-item', title: p.slot, onclick: () => { pick(`/assets/photos/${p.slot}.jpg`); close(); toast('Photo selected — remember to save'); } });
+        b.style.backgroundImage = `url("${String(p.url).replace(/["\\]/g, '')}")`;
+        b.append(h('span', null, p.slot.replace(/-/g, ' ')));
         return b;
       })));
     document.body.append(bg, dr);
+  }
+
+  const slotKey = (u) => { const m = /^\/assets\/photos\/([a-z0-9-]+)\./i.exec(String(u || '')); return m ? m[1] : ''; };
+  async function loadPhotoMap() { try { const r = await api('GET', '/photos'); S.photoMap = Object.fromEntries(r.library.map((p) => [p.slot, p.url])); S.photoInfo = r; } catch (e) { S.photoMap = {}; } }
+
+  async function viewPhotos() {
+    const main = $('#main'); main.innerHTML = '';
+    await loadPhotoMap();
+    const r = S.photoInfo || { slots: [], db: 'file' };
+    const filled = r.slots.filter((x) => x.url).length;
+    const where = r.db === 'supabase'
+      ? ['Supabase → Storage → bucket ', h('code', null, 'site-photos'), '. Upload into folder ', h('code', null, 'shared/'), ' (all clients) or ', h('code', null, 'clients/<client-slug>/'), ' (this client only), named exactly like the slot, e.g. ', h('code', null, 'ac-repair.jpg'), '. Then click Refresh photos.']
+      : ['the project folder ', h('code', null, 'public/assets/photos/'), ', named exactly like the slot, e.g. ', h('code', null, 'ac-repair.jpg'), '. Restart the site after adding files.'];
+    main.append(h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Photos'), h('p', { class: 'muted' }, `${filled} of ${r.slots.length} photo slots filled. Empty slots show a placeholder in demo mode and the icon design on the live site.`)),
+      h('button', { class: 'btn btn-primary', type: 'button', onclick: async () => { try { const x = await api('POST', '/photos/refresh'); toast(x.changed ? 'New photos found — site updated' : 'No new photos found'); viewPhotos(); } catch (e) { toast(e.message, true); } } }, 'Refresh photos')),
+      h('div', { class: 'notice notice--info' }, h('strong', null, 'How to add a photo: '), 'search for the idea below on Unsplash or Pexels, download a free photo, and upload it to ', ...where,
+        h('br'), h('span', { class: 'small' }, 'Only use photos marked free for commercial use. Stock photos are for pipes, equipment and tools; for people, the About photo and anything that shows "your" team, use real photos of the business.')));
+    main.append(h('section', { class: 'panel' }, h('table', { class: 'leads' },
+      h('thead', null, h('tr', null, ['Photo', 'Slot (file name)', 'Used for', 'Search idea'].map((x) => h('th', null, x)))),
+      h('tbody', null, r.slots.map((x) => {
+        const prev = h('div', { class: 'img-prev' }, x.url ? '' : 'Empty');
+        if (x.url) prev.style.backgroundImage = `url("${String(x.url).replace(/["\\]/g, '')}")`;
+        return h('tr', null, h('td', null, prev), h('td', { 'data-l': 'File' }, h('code', null, x.slot + '.jpg'), x.url ? h('span', { class: 'badge b-ok' }, ' Added') : h('span', { class: 'badge b-sample' }, ' Empty')),
+          h('td', { 'data-l': 'Used for' }, x.label, h('div', { class: 'muted small' }, x.size)),
+          h('td', { 'data-l': 'Search' }, x.ownOnly ? h('em', null, x.search) : [h('strong', null, '“' + x.search + '”'), x.alt ? h('div', { class: 'muted small' }, 'or: “' + x.alt + '”') : '']));
+      })))));
   }
 
   const openItems = new Set();
@@ -514,6 +544,7 @@
   async function start() {
     try { S.session = await api('GET', '/session'); } catch (e) { return showLogin(); }
     S.content = await api('GET', '/content'); S.base = S.content.meta.updatedAt || '';
+    await loadPhotoMap();
     $('#login').hidden = true; $('#app').hidden = false;
     $('#sb-name').textContent = S.content.business.name;
     $('#sb-role').textContent = S.session.role === 'agency' ? 'Agency admin' : 'Business owner';

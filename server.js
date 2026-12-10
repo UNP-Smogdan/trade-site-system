@@ -14,13 +14,14 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { Store } = require('./src/store');
+const { openDb } = require('./src/db');
 const { createRenderer } = require('./src/render');
 const { applyEdit, normalize, AGENCY_ONLY } = require('./src/content');
 const { verifyPassword, hashPassword, strongEnough, Sessions, RateLimiter } = require('./src/auth');
 const { runChecks } = require('./src/check');
 const { uid } = require('./src/util');
 const { renderSuspended } = require('./src/suspended');
+const { slotOf } = require('./src/photo-slots');
 
 const ROOT = __dirname;
 const CLIENT_DIR = path.resolve(ROOT, process.env.CLIENT_DIR || 'clients/demo');
@@ -29,7 +30,7 @@ const HOST = process.env.HOST || '0.0.0.0';
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
 
-const store = new Store(CLIENT_DIR);
+let db = null; // opened in start() — local files or Supabase
 const sessions = new Sessions();
 const leadLimiter = new RateLimiter(6, 10 * 60 * 1000);
 const loginLimiter = new RateLimiter(10, 15 * 60 * 1000);
@@ -41,23 +42,24 @@ const assetVersion = crypto.createHash('sha1').update(fs.readFileSync(path.join(
 // clients/<slug>/status.json is written by `sitectl suspend|resume`. Re-read every few seconds; no restart needed.
 const STATUS_TTL = process.env.STATUS_TTL_MS !== undefined ? +process.env.STATUS_TTL_MS : 3000;
 let statusCache = { at: -Infinity, v: { suspended: false } };
-function accountStatus() {
+async function accountStatus() {
   if (Date.now() - statusCache.at < STATUS_TTL) return statusCache.v;
   let v = {};
-  try { v = JSON.parse(fs.readFileSync(path.join(CLIENT_DIR, 'status.json'), 'utf8')) || {}; } catch { v = {}; }
+  try { v = { ...(await db.status()) }; } catch { v = {}; }
   v.suspended = v.suspended === true;
   statusCache = { at: Date.now(), v };
   return v;
 }
 const SUSPENDED_EDIT = 'This account is suspended, so changes are turned off. Contact your website provider.';
 
-const photoExists = (u) => fs.existsSync(path.join(ROOT, 'public', u));
+// "/assets/photos/<slot>.jpg" in content -> the real photo URL (local file or Supabase Storage), or "" if not uploaded yet
+const resolvePhoto = (u) => { const slot = slotOf(u); return slot ? db.photoUrl(slot) : u; };
 
 // ---------- rendering cache (rebuilt whenever content is saved) ----------
 let rendered = null;
 function site() {
   if (!rendered) {
-    const r = createRenderer(store.content(), { assetVersion, photoExists });
+    const r = createRenderer(db.content(), { assetVersion, resolvePhoto });
     const map = new Map(r.pages.map((p) => [p.path, p]));
     rendered = { r, map, cache: new Map() };
   }
@@ -67,7 +69,7 @@ const invalidate = () => { rendered = null; };
 
 // ---------- helpers ----------
 const PUBLIC_CSP = "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com; frame-src https://www.googletagmanager.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'";
-const ADMIN_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+const ADMIN_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
 function send(res, status, body, headers = {}) {
   res.writeHead(status, { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', ...headers });
@@ -154,8 +156,8 @@ async function handleLead(req, res) {
   if (req.method === 'OPTIONS') return send(res, 204, '', { ...cors, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' });
   const wantsJson = String(req.headers.accept || '').includes('application/json') || String(req.headers['content-type'] || '').includes('json');
   const reply = (status, obj, redirect) => (wantsJson ? json(res, status, obj, cors) : send(res, 303, '', { Location: redirect }));
-  const content = store.content();
-  if (accountStatus().suspended) return reply(503, { ok: false, error: 'This website is temporarily unavailable.' }, '/');
+  const content = db.content();
+  if ((await accountStatus()).suspended) return reply(503, { ok: false, error: 'This website is temporarily unavailable.' }, '/');
   if (!leadLimiter.hit(clientIp(req))) return reply(429, { ok: false, error: 'Too many requests. Please call us instead.' }, '/contact/?error=rate');
   let d;
   try { d = await parseBody(req, 32 * 1024); } catch (e) { return reply(e.status || 400, { ok: false, error: e.message }, '/contact/?error=1'); }
@@ -166,8 +168,7 @@ async function handleLead(req, res) {
 
   const { lead, errors } = validateLead(d, content);
   if (Object.keys(errors).length) return reply(400, { ok: false, errors }, '/contact/?error=1');
-  const record = { id: uid(), createdAt: new Date().toISOString(), status: 'new', notes: '', ...lead };
-  const leads = store.leads(); leads.unshift(record); store.saveLeads(leads);
+  const record = await db.addLead({ id: uid(), createdAt: new Date().toISOString(), status: 'new', notes: '', ...lead });
   notify(record, content);
   return reply(200, { ok: true, redirect: '/thank-you/' }, '/thank-you/');
 }
@@ -189,7 +190,7 @@ async function handleAdminApi(req, res, url) {
   if (route === '/login' && m === 'POST') {
     if (!loginLimiter.hit(clientIp(req))) return json(res, 429, { error: 'Too many attempts. Try again later.' });
     const { username, password } = await parseBody(req);
-    const user = store.users().find((u) => u.username === String(username || '').trim().toLowerCase());
+    const user = await db.findUser(String(username || '').trim().toLowerCase());
     if (!user || !verifyPassword(password, user)) return json(res, 401, { error: 'Incorrect username or password.' });
     const s = sessions.create(user);
     const cookie = `sid=${s.id}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200${isHttps(req) ? '; Secure' : ''}`;
@@ -201,59 +202,60 @@ async function handleAdminApi(req, res, url) {
   if (m !== 'GET' && req.headers['x-csrf-token'] !== s.csrf) return json(res, 403, { error: 'Session expired. Reload the page.' });
   const isAgency = s.role === 'agency';
 
-  const st = accountStatus();
+  const st = await accountStatus();
   if (route === '/session' && m === 'GET') return json(res, 200, { username: s.username, role: s.role, csrf: s.csrf, agencyOnly: AGENCY_ONLY, suspended: st.suspended });
   if (st.suspended && !isAgency && ['/content', '/upload', '/history/restore'].includes(route) && m !== 'GET') return json(res, 403, { error: SUSPENDED_EDIT });
   if (route === '/logout' && m === 'POST') { sessions.destroy(s.id); return json(res, 200, { ok: true }, { 'Set-Cookie': 'sid=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0' }); }
 
-  if (route === '/content' && m === 'GET') return json(res, 200, store.content());
+  if (route === '/content' && m === 'GET') return json(res, 200, db.content());
   if (route === '/content' && m === 'PUT') {
     const body = await parseBody(req, 2 * 1024 * 1024);
-    const current = store.content();
+    const current = db.content();
     if (body.baseUpdatedAt !== undefined && body.baseUpdatedAt !== (current.meta.updatedAt || '')) {
       return json(res, 409, { error: 'Someone else saved changes since you opened this page. Reload to get the latest version.' });
     }
     const next = applyEdit(current, body.content, s.role);
-    const saved = store.saveContent(next, s.username);
+    const saved = await db.saveContent(next, s.username);
     invalidate();
     return json(res, 200, saved);
   }
   if (route === '/photos' && m === 'GET') {
-    const dir = path.join(ROOT, 'public/assets/photos');
-    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^[a-z0-9-]+\.(jpe?g|png|webp)$/i.test(f)).sort() : [];
-    return json(res, 200, files.map((f) => `/assets/photos/${f}`));
+    const { PHOTO_SLOTS } = require('./src/photo-slots');
+    return json(res, 200, { db: db.kind, library: db.photoLibrary(), slots: PHOTO_SLOTS.map((p) => ({ ...p, url: db.photoUrl(p.slot) })) });
   }
-  if (route === '/check' && m === 'GET') return json(res, 200, runChecks(store.content()));
+  if (route === '/photos/refresh' && m === 'POST') {
+    const changed = await db.refreshPhotos(true); if (changed) invalidate();
+    return json(res, 200, { ok: true, changed });
+  }
+  if (route === '/check' && m === 'GET') return json(res, 200, runChecks(db.content()));
 
-  if (route === '/history' && m === 'GET') return json(res, 200, store.history());
+  if (route === '/history' && m === 'GET') return json(res, 200, await db.history());
   if (route === '/history/restore' && m === 'POST') {
     if (!isAgency) return json(res, 403, { error: 'Only the agency account can restore versions.' });
     const { file } = await parseBody(req);
-    const old = store.readHistory(String(file || ''));
+    const old = await db.readHistory(String(file || ''));
     if (!old) return json(res, 404, { error: 'Version not found' });
-    const saved = store.saveContent(normalize(old), s.username + ' (restore)'); invalidate();
+    const saved = await db.saveContent(normalize(old), s.username + ' (restore)'); invalidate();
     return json(res, 200, saved);
   }
 
-  if (route === '/leads' && m === 'GET') return json(res, 200, store.leads());
+  if (route === '/leads' && m === 'GET') return json(res, 200, await db.listLeads());
   if (route === '/leads.csv' && m === 'GET') {
     const cols = ['createdAt', 'status', 'name', 'phone', 'email', 'zip', 'service', 'urgency', 'message', 'notes', 'source.page', 'source.landingPage', 'source.referrer', 'source.utm_source', 'source.utm_medium', 'source.utm_campaign', 'source.gclid'];
     const get = (o, k) => k.split('.').reduce((a, p) => (a ? a[p] : ''), o) ?? '';
     const cell = (v) => { let x = String(v); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };
-    const csv = [cols.join(','), ...store.leads().map((l) => cols.map((k) => cell(get(l, k))).join(','))].join('\r\n');
+    const csv = [cols.join(','), ...(await db.listLeads()).map((l) => cols.map((k) => cell(get(l, k))).join(','))].join('\r\n');
     return send(res, 200, '﻿' + csv, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="leads-${new Date().toISOString().slice(0, 10)}.csv"`, 'Cache-Control': 'no-store' });
   }
-  const lm = /^\/leads\/([a-f0-9]{6,40})$/.exec(route);
+  const lm = /^\/leads\/([a-f0-9-]{6,40})$/.exec(route);
   if (lm && (m === 'PATCH' || m === 'DELETE')) {
-    const leads = store.leads(); const i = leads.findIndex((l) => l.id === lm[1]);
-    if (i < 0) return json(res, 404, { error: 'Lead not found' });
-    if (m === 'DELETE') { leads.splice(i, 1); store.saveLeads(leads); return json(res, 200, { ok: true }); }
+    if (m === 'DELETE') return (await db.deleteLead(lm[1])) ? json(res, 200, { ok: true }) : json(res, 404, { error: 'Lead not found' });
     const body = await parseBody(req);
-    if (body.status !== undefined && STATUSES.includes(body.status)) leads[i].status = body.status;
-    if (body.notes !== undefined) leads[i].notes = clean(body.notes, 5000);
-    leads[i].updatedAt = new Date().toISOString(); leads[i].updatedBy = s.username;
-    store.saveLeads(leads);
-    return json(res, 200, leads[i]);
+    const patch = { updatedAt: new Date().toISOString(), updatedBy: s.username };
+    if (body.status !== undefined && STATUSES.includes(body.status)) patch.status = body.status;
+    if (body.notes !== undefined) patch.notes = clean(body.notes, 5000);
+    const updated = await db.updateLead(lm[1], patch);
+    return updated ? json(res, 200, updated) : json(res, 404, { error: 'Lead not found' });
   }
 
   if (route === '/upload' && m === 'POST') {
@@ -265,17 +267,15 @@ async function handleAdminApi(req, res, url) {
     else if (buf[0] === 0xff && buf[1] === 0xd8) ext = 'jpg';
     else if (buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') ext = 'webp';
     if (!ext) return json(res, 400, { error: 'Use a PNG, JPG or WebP image.' });
-    const name = `${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
-    fs.writeFileSync(path.join(store.uploads, name), buf);
-    return json(res, 200, { url: `/uploads/${name}` });
+    return json(res, 200, { url: await db.saveUpload(buf, ext) });
   }
 
   if (route === '/password' && m === 'POST') {
     const { current, next } = await parseBody(req);
-    const users = store.users(); const u = users.find((x) => x.username === s.username);
+    const u = await db.findUser(s.username);
     if (!u || !verifyPassword(current, u)) return json(res, 400, { error: 'Current password is incorrect.' });
     if (!strongEnough(next)) return json(res, 400, { error: 'New password must be at least 10 characters.' });
-    Object.assign(u, hashPassword(next)); store.saveUsers(users);
+    await db.updateUser(s.username, hashPassword(next));
     return json(res, 200, { ok: true });
   }
 
@@ -288,7 +288,7 @@ async function handle(req, res) {
   let p = url.pathname;
   try { p = decodeURIComponent(p); } catch { return send(res, 400, 'Bad request'); }
 
-  if (p === '/healthz') return json(res, 200, { ok: true, suspended: accountStatus().suspended });
+  if (p === '/healthz') return json(res, 200, { ok: true, db: db.kind, suspended: (await accountStatus()).suspended });
   if (p === '/api/leads') {
     if (req.method === 'POST' || req.method === 'OPTIONS') return handleLead(req, res);
     return send(res, 405, 'Method not allowed', { Allow: 'POST' });
@@ -309,11 +309,12 @@ async function handle(req, res) {
   if (p.startsWith('/uploads/')) {
     const name = p.slice(9);
     if (!/^[a-z0-9-]+\.(png|jpe?g|webp)$/i.test(name)) return send(res, 404, 'Not found');
-    return serveFile(res, path.join(store.uploads, name), 'public, max-age=604800');
+    const dir = db.uploadsDir();
+    return dir ? serveFile(res, path.join(dir, name), 'public, max-age=604800') : send(res, 404, 'Not found');
   }
-  const st = accountStatus();
+  const st = await accountStatus();
   if (st.suspended) {
-    return send(res, 503, renderSuspended(store.content(), st), { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '86400', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'" });
+    return send(res, 503, renderSuspended(db.content(), st), { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '86400', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'" });
   }
   const { r, map, cache } = site();
   if (p === '/robots.txt') return send(res, 200, r.robots(), { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -334,12 +335,20 @@ const server = http.createServer((req, res) => {
   });
 });
 
-if (require.main === module) {
-  server.listen(PORT, HOST, () => {
-    const c = store.content();
-    console.log(`\n  ${c.business.name}\n  Site:   http://localhost:${PORT}/\n  Admin:  http://localhost:${PORT}/admin\n  Client: ${path.relative(ROOT, CLIENT_DIR)}${c.site.demoMode ? '\n  (demo mode: noindex + demo banner)' : ''}\n`);
-    if (!store.users().length) console.log('  ! No admin users yet. Create one:\n    npm run user -- add <username> --role agency --dir ' + path.relative(ROOT, CLIENT_DIR) + '\n');
-  });
+async function start(port = PORT, host = HOST) {
+  db = await openDb({ clientDir: CLIENT_DIR });
+  // Re-render when photos change in Supabase Storage (checked every 5 minutes)
+  if (db.kind === 'supabase') setInterval(async () => { try { if (await db.refreshPhotos()) invalidate(); } catch (e) { console.error('[photos]', e.message); } }, 5 * 60 * 1000).unref();
+  await new Promise((r) => server.listen(port, host, r));
+  return server;
 }
 
-module.exports = { server, store };
+if (require.main === module) {
+  start().then(async () => {
+    const c = db.content();
+    console.log(`\n  ${c.business.name}\n  Site:   http://localhost:${PORT}/\n  Admin:  http://localhost:${PORT}/admin\n  Data:   ${db.kind === 'supabase' ? 'Supabase (' + process.env.CLIENT_SLUG + ')' : path.relative(ROOT, CLIENT_DIR)}${c.site.demoMode ? '\n  (demo mode: noindex + demo banner + photo placeholders)' : ''}\n`);
+    if (!(await db.listUsers()).length) console.log('  ! No admin users yet. Create one:\n    npm run user -- add <username> --role agency' + (db.kind === 'file' ? ' --dir ' + path.relative(ROOT, CLIENT_DIR) : '') + '\n');
+  }).catch((e) => { console.error('\n  ✗ Could not start: ' + e.message + '\n'); process.exit(1); });
+}
+
+module.exports = { server, start, getDb: () => db };

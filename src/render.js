@@ -7,6 +7,7 @@
 const { esc, telHref, paragraphs, jsonScript, fill, daysLabel, time12 } = require('./util');
 const { icon } = require('./icons');
 const seo = require('./seo');
+const { slotOf, slotInfo } = require('./photo-slots');
 
 const FONT_STACKS = {
   system: ['ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'],
@@ -22,6 +23,7 @@ function safeUrl(u) {
   if (/^\/uploads\/[a-z0-9-]+\.(png|jpe?g|webp)$/i.test(s)) return s;
   if (/^\/assets\/photos\/[a-z0-9-]+\.(png|jpe?g|webp)$/i.test(s)) return s;
   if (/^https:\/\/[^\s"'()<>\\]+$/i.test(s)) return s;
+  if (/^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/[^\s"'()<>\\]*$/i.test(s)) return s; // local Supabase (supabase start) / dev
   return '';
 }
 const safeLink = (u) => (/^https:\/\/[^\s"'<>\\]+$/i.test(String(u || '').trim()) ? String(u).trim() : '');
@@ -37,10 +39,15 @@ function createRenderer(content, opts = {}) {
   const base = c.site.baseUrl.replace(/\/+$/, '');
   const abs = (p) => (/^https?:\/\//.test(p) ? p : base + (p.startsWith('/') ? p : '/' + p));
 
-  // Bundled stock photos (public/assets/photos) are only used once the file has actually been added;
-  // until then the design falls back to icons.
-  const photoExists = opts.photoExists || (() => true);
-  const photo = (u) => { const x = safeUrl(u); return x && x.startsWith('/assets/photos/') && !photoExists(x) ? '' : x; };
+  // Photo slots ("/assets/photos/<slot>.jpg") resolve to an uploaded photo (local folder or Supabase Storage).
+  // Not uploaded yet: demo mode shows a labeled placeholder, live sites fall back to the icon design.
+  const resolvePhoto = opts.resolvePhoto || ((u) => u);
+  const photo = (u) => { const x = safeUrl(u); if (!x || !slotOf(x)) return x; return safeUrl(resolvePhoto(x)); };
+  const placeholder = (u, cls) => {
+    const slot = slotOf(u); if (!demo || !slot || photo(u)) return '';
+    const info = slotInfo(slot);
+    return `<span class="${cls} photo-ph" role="img" aria-label="Photo placeholder">${icon('camera')}<strong>Photo: ${esc(slot)}</strong>${info ? `<small>Search: “${esc(info.search)}”</small>` : ''}</span>`;
+  };
   const live = (arr) => (arr || []).filter((i) => i && i.published !== false && (demo || !i.sample));
   const services = live(c.services);
   const products = live(c.products);
@@ -121,8 +128,8 @@ function createRenderer(content, opts = {}) {
 
   const sectionHead = (eyebrow, title, intro) => `<div class="section-head">${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ''}<h2>${esc(title)}</h2>${intro ? `<p class="lead">${esc(intro)}</p>` : ''}</div>`;
 
-  const serviceCard = (s) => { const img = photo(s.image); return `<a class="card service-card${img ? ' service-card--photo' : ''}" href="/services/${esc(s.slug)}/">
-  ${img ? `<span class="card-media"><img src="${esc(img)}" alt="${esc(s.name)}" loading="lazy" decoding="async"></span>` : ''}
+  const serviceCard = (s) => { const img = photo(s.image); return `<a class="card service-card${img || placeholder(s.image, 'x') ? ' service-card--photo' : ''}" href="/services/${esc(s.slug)}/">
+  ${img ? `<span class="card-media"><img src="${esc(img)}" alt="${esc(s.name)}" loading="lazy" decoding="async"></span>` : placeholder(s.image, 'card-media')}
   <span class="card-icon">${icon(s.icon)}</span>
   <span class="card-kicker">${esc(CATEGORY_LABEL[s.category] || '')}</span>
   <h3>${esc(s.name)}</h3><p>${esc(t(s.summary))}</p>
@@ -315,6 +322,7 @@ ${main}
       <h1>${esc(t(c.home.heroHeadline))}</h1>
       <p class="hero-sub">${esc(t(c.home.heroSubhead))}</p>
       <div class="hero-actions">${phoneBtn('hero', 'btn btn-light btn-lg')}<a class="btn btn-ghost-light btn-lg" href="/services/" data-track="cta_click" data-loc="hero_services">View services</a></div>
+      ${!hero && slotOf(c.theme.heroImage) && demo ? `<p class="hero-ph">${icon('camera')}Hero photo slot “${esc(slotOf(c.theme.heroImage))}” is empty. Search: “${esc((slotInfo(slotOf(c.theme.heroImage)) || {}).search || '')}”</p>` : ''}
       ${pts.length ? `<ul class="trust">${pts.map((p) => `<li>${icon(p.i)}${esc(p.t)}</li>`).join('')}</ul>` : ''}
       ${hoursSummary()}
     </div>
@@ -328,8 +336,8 @@ ${main}
   ${services.length > list.length ? `<p class="center"><a class="btn btn-outline" href="/services/">See all ${services.length} services${icon('arrow')}</a></p>` : ''}
 </div></section>
 
-${whyUs.length ? (photo(c.home.whyImage) ? `<section class="section section-alt" aria-labelledby="why-h"><div class="container why-split">
-  <figure class="why-media"><img src="${esc(photo(c.home.whyImage))}" alt="" loading="lazy" decoding="async"></figure>
+${whyUs.length ? (photo(c.home.whyImage) || placeholder(c.home.whyImage, 'x') ? `<section class="section section-alt" aria-labelledby="why-h"><div class="container why-split">
+  ${photo(c.home.whyImage) ? `<figure class="why-media"><img src="${esc(photo(c.home.whyImage))}" alt="" loading="lazy" decoding="async"></figure>` : placeholder(c.home.whyImage, 'why-media')}
   <div><h2 id="why-h">${esc(t(c.home.whyHeading))}</h2>
   <div class="grid grid-2">${whyUs.map((w) => `<div class="feature"><span class="feature-icon">${icon(w.icon || 'check')}</span><h3>${esc(t(w.title))}</h3><p>${esc(t(w.text))}</p>${w.sample && demo ? '<span class="sample-tag">Sample</span>' : ''}</div>`).join('')}</div></div>
 </div></section>` : `<section class="section section-alt" aria-labelledby="why-h"><div class="container">
@@ -405,7 +413,7 @@ ${ctaBand('services')}`;
     const main = `${pageHero(`${s.name}${city ? ' in ' + city : ''}`, t(s.summary), crumbs)}
 <section class="section"><div class="container with-aside">
   <article class="prose">
-    ${photo(s.image) ? `<figure class="prose-media"><img src="${esc(photo(s.image))}" alt="${esc(s.name)}" decoding="async"></figure>` : ''}
+    ${photo(s.image) ? `<figure class="prose-media"><img src="${esc(photo(s.image))}" alt="${esc(s.name)}" decoding="async"></figure>` : placeholder(s.image, 'prose-media')}
     ${s.sample && demo ? '<p class="sample-note">Sample service description — the business must review and edit before launch.</p>' : ''}
     ${paragraphs(t(s.description))}
     ${s.bullets.length ? `<h2>${esc(t(s.bulletsHeading) || 'What we handle')}</h2><ul class="checklist">${s.bullets.map((x) => `<li>${icon('check')}${esc(t(x))}</li>`).join('')}</ul>` : ''}
